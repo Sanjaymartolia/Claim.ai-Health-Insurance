@@ -130,3 +130,16 @@ See the table above.
   concept from `contracts.Clause`, so renamed rather than merged.
 - Guard: `tests/architecture/test_unique_names.py`, written first and seen failing on all three.
 - Verified: ruff, mypy, pins, product tests, strict API, harness suite, eval tests, MCP end-to-end.
+
+## Round 15: money rounding, approval values, dependency list (28 Nov) — done
+
+- `agents/services.py` had its own rupee rounding for the reference calculator; it now uses
+  `calc.to_rupees` (same rule, all inputs are Decimal). The harness suite, which pins the
+  reference calculator's scores, is unchanged.
+- `api/metrics.py` derived nothing from `ApprovalLevel`/`ApprovalDecision` and the request schema
+  used a `Literal`; both now come from the enums (the metric label tuples are identical).
+- `requirements.txt` mirrors `pyproject.toml` by hand; a test now compares them (a drifted pin
+  made it fail).
+- Guards: `tests/architecture/test_single_sources.py` (written first; three of four failed, the
+  fourth was proved with a probe).
+- Verified: ruff, mypy, pins, harness suite, product tests, strict API, eval tests.

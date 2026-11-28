@@ -23,6 +23,7 @@ code changes; independent work continues meanwhile.
 | T-16 | One definition of the claims database path (`config.claims_db_path`), was two (ADR-0016 addendum 2) | 12 |
 | T-17 | Independent review of rounds 1–12: layer scanner reads `from claimsense import x` and relative imports; cycle test; guard model restored; `__file__` path rule tightened; stale references fixed | 13 |
 | T-18 | One name, one meaning: one `ToolError` (was 4); dead `assert_letter_ok` and its `OutputGuardViolation` deleted; ingestion's `Clause` renamed `ParsedClause`; unique class names enforced | 14 |
+| T-19 | One money-rounding rule (`calc.to_rupees`; the reference calculator's copy deleted); levels and decisions derived from the contract enums; `requirements.txt` checked against `pyproject.toml` | 15 |
 
 ## Next
 

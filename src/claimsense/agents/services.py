@@ -22,11 +22,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from typing import Any
 
 from claimsense import clauses as C
-from claimsense.calc.adjudication import in_bill_duplicates, real_calculate
+from claimsense.calc.adjudication import in_bill_duplicates, real_calculate, to_rupees
 from claimsense.contracts import (
     ApprovalLevel,
     ApprovalToken,
@@ -40,12 +40,6 @@ from claimsense.contracts import (
     WorksheetLine,
 )
 from claimsense.mcp_servers.records import PastClaim, PolicyInfo, line_fingerprint
-
-PAISE = Decimal("0.01")
-
-
-def rupees(x: Decimal) -> Decimal:
-    return x.quantize(PAISE, rounding=ROUND_HALF_UP)
 
 
 @dataclass
@@ -152,28 +146,28 @@ def reference_calculate(
                 )
             )
         elif line.category in ROOM_TIER and room_ratio < 1:
-            amt = rupees(line.amount * (1 - room_ratio))
+            amt = to_rupees(line.amount * (1 - room_ratio))
             deds.append(
                 Deduction(
                     reason=DeductionReason.ROOM_RENT_CAP,
                     amount=amt,
                     clause_id=C.ROOM_RENT_LIMIT,
                     explanation=f"Room, boarding and nursing capped together at Rs "
-                    f"{rupees(room_cap)}/day x {ward_days}; factor {room_ratio:.4f}.",
+                    f"{to_rupees(room_cap)}/day x {ward_days}; factor {room_ratio:.4f}.",
                 )
             )
         elif line.category == LineCategory.ICU and line.amount > icu_cap * days:
-            amt = rupees(line.amount - icu_cap * days)
+            amt = to_rupees(line.amount - icu_cap * days)
             deds.append(
                 Deduction(
                     reason=DeductionReason.ICU_CAP,
                     amount=amt,
                     clause_id=C.ICU_LIMIT,
-                    explanation=f"ICU capped at Rs {rupees(icu_cap)}/day x {days}.",
+                    explanation=f"ICU capped at Rs {to_rupees(icu_cap)}/day x {days}.",
                 )
             )
         elif line.category in LINKED and ratio < 1:
-            amt = rupees(line.amount * (1 - ratio))
+            amt = to_rupees(line.amount * (1 - ratio))
             deds.append(
                 Deduction(
                     reason=DeductionReason.PROPORTIONAL_CUT,
@@ -190,7 +184,7 @@ def reference_calculate(
         )
 
     gross = sum((w.payable for w in out), Decimal("0"))
-    co = rupees(gross * Decimal("0.05"))
+    co = to_rupees(gross * Decimal("0.05"))
     co_pay = (
         Deduction(
             reason=DeductionReason.CO_PAY,
