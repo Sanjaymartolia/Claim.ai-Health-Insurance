@@ -143,3 +143,20 @@ See the table above.
 - Guards: `tests/architecture/test_single_sources.py` (written first; three of four failed, the
   fourth was proved with a probe).
 - Verified: ruff, mypy, pins, harness suite, product tests, strict API, eval tests.
+
+## Independent review of rounds 12–15, and round 16 (28 Nov)
+
+A second reviewer read the four commits and re-ran the affected suites (normal and strict API,
+architecture, config, MCP servers, security, calc, orchestration, ingestion, UI, tool pins). No
+blocker. Findings and round 16:
+
+| Finding | Severity | Action |
+|---|---|---|
+| The rounding guard only looked for `ROUND_HALF_UP`; a banker's `quantize` slipped past, and one exists in `reflexion/metrics.py` | should-fix | Any `.quantize(` outside `calc/` fails unless listed with its reason (UI display, report statistic) |
+| The decision reached LangGraph's checkpointed resume payload as an enum object, not the plain str it was | nit (data) | The route passes `.value`; a test spies the payload (it failed without the fix) |
+| Class-name guard saw only top-level classes | nit | Also classes under `if`/`try`/`with` |
+| `__file__` rule missed `os.path.dirname(__file__)` and similar | nit | `__file__` may appear only as `Path(__file__).with_name(...)` outside `config.py` |
+| Guard-model test only banned `llama-guard` | nit | The guard must use one of the agents' instruction-following models until P-08 |
+| Enum-copy guard matched exact strings only | nit | AST: any literal tuple/list/set/`Literal` naming two decisions, or both levels |
+
+Each strengthened guard was proved with a probe of the reviewer's example.

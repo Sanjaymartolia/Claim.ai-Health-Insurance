@@ -136,9 +136,12 @@ def test_only_the_config_module_decides_where_the_repository_is():
         ):
             if needle in text:
                 offenders.append(f"{path.relative_to(SRC)}: {needle}")
-        # any walk up from this file, however written: Path(__file__).parent.parent, .parents[2]
-        if re.search(r"__file__\)?(?:\.resolve\(\))?\.parents?\b", text):
-            offenders.append(f"{path.relative_to(SRC)}: __file__ ... .parent")
+        # __file__ only to name a sibling file (Path(__file__).with_name(...)); any other use,
+        # however written (.parent, .parents[n], os.path.dirname, .absolute()), walks the tree
+        for match in re.finditer(r"__file__", text):
+            if not text.startswith(").with_name(", match.end()):
+                offenders.append(f"{path.relative_to(SRC)}: __file__ used for a path")
+                break
     assert not offenders, offenders
 
 
@@ -185,5 +188,8 @@ def test_one_function_says_where_the_claims_database_is(monkeypatch):
 def test_the_guard_model_can_answer_the_guard_prompt():
     """Both guard prompts ask for the word INJECTION or SAFE and parse for it. Llama Guard answers
     "safe"/"unsafe Sn" instead, so with it the opt-in LLM injection check could never fire
-    (models.yaml version 5). A dedicated guard model needs its own prompt and parser (P-08)."""
-    assert "llama-guard" not in llm.MODELS["guard"].lower()
+    (models.yaml version 5). Until a dedicated guard model gets its own prompt and parser (P-08),
+    the guard uses one of the instruction-following models the agents already run on."""
+    configured = _configured()
+    agent_models = {configured[role] for role in ("extraction", "coverage", "critic", "settlement")}
+    assert configured["guard"] in agent_models, configured["guard"]

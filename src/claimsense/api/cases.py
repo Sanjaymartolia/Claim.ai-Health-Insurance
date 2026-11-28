@@ -214,9 +214,9 @@ def decide(case_id: CaseId, body: DecisionIn, who: Who, cases: Cases) -> Streami
         raise HTTPException(
             403, "four eyes: the senior review needs someone other than the adjudicator"
         )
-    metrics.record_decision(who.level.value, body.decision)
+    metrics.record_decision(who.level.value, body.decision.value)
     decision = {
-        "decision": body.decision,
+        "decision": body.decision.value,  # a plain str in the checkpointed resume payload
         "approver_id": who.approver_id,
         "edits": [edit.model_dump(mode="json", exclude_none=True) for edit in body.edits],
         "note": body.note,

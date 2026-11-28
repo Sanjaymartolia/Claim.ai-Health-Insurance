@@ -1,6 +1,7 @@
 """Rules that must have one definition: money rounding, the approval levels and decisions, and
 the dependency list. Each test fails when a second copy appears."""
 
+import ast
 import pathlib
 import re
 import tomllib
@@ -11,32 +12,57 @@ from claimsense.config import repo_root
 SRC = pathlib.Path(claimsense.__file__).resolve().parent
 
 
+#: Rounding outside calc/ that is not money arithmetic, with the reason. Anything else that calls
+#: `.quantize(` (half-up or the default banker's rounding) is a second money rule.
+NOT_MONEY_ROUNDING = {
+    "ui/views.py": "display: formats an amount the API computed (the UI may not import calc)",
+    "reflexion/metrics.py": "report: rounds a mean error statistic for printing",
+}
+
+
 def test_money_is_rounded_only_in_calc():
     """Rule 1: rupees are computed in calc/. `agents/services.py` had its own rounding function
-    for the reference calculator. The UI may round an amount the API already computed, for
-    display only (ui/views.py, which may not import calc)."""
-    allowed = {"ui/views.py"}
-    found = [
+    for the reference calculator."""
+    found = sorted(
         rel
         for path in SRC.rglob("*.py")
         if not (rel := path.relative_to(SRC).as_posix()).startswith("calc/")
-        and rel not in allowed
-        and "ROUND_HALF_UP" in path.read_text(encoding="utf-8")
-    ]
+        and rel not in NOT_MONEY_ROUNDING
+        and ".quantize(" in path.read_text(encoding="utf-8")
+    )
     assert not found, found
+
+
+DECISIONS = {"approve", "edit", "reject"}
+LEVELS = {"adjudicator", "senior"}
+
+
+def _string_sets(tree: ast.AST):
+    """Each tuple, list or set literal of strings, and each Literal[...] of strings."""
+    for node in ast.walk(tree):
+        elements = None
+        if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+            elements = node.elts
+        elif isinstance(node, ast.Subscript) and ast.unparse(node.value).endswith("Literal"):
+            inner = node.slice
+            elements = inner.elts if isinstance(inner, ast.Tuple) else [inner]
+        if elements and all(
+            isinstance(e, ast.Constant) and isinstance(e.value, str) for e in elements
+        ):
+            yield node.lineno, {e.value for e in elements}
 
 
 def test_levels_and_decisions_are_written_once():
     """`contracts.ApprovalLevel` and `ApprovalDecision` define them; the API metrics and the
-    request schema restated them as string tuples and a Literal."""
+    request schema restated them as string tuples and a Literal. Any literal collection naming two
+    or more decisions, or both levels, outside contracts/ is a copy, in any order."""
     copies = []
     for path in SRC.rglob("*.py"):
         if path.relative_to(SRC).parts[0] == "contracts":
             continue
-        text = path.read_text(encoding="utf-8")
-        for sequence in ('"approve", "edit", "reject"', '"adjudicator", "senior"'):
-            if sequence in text:
-                copies.append(f"{path.relative_to(SRC)}: {sequence}")
+        for line, values in _string_sets(ast.parse(path.read_text(encoding="utf-8"))):
+            if len(values & DECISIONS) >= 2 or values >= LEVELS:
+                copies.append(f"{path.relative_to(SRC)}:{line} {sorted(values)}")
     assert not copies, copies
 
 
