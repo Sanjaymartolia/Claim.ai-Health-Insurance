@@ -678,11 +678,11 @@ def process_input_pipeline(
 
 
 def _get_guard_llm():
-    """The guard model, from the one place agents get a model (`agents.llm.get_llm("guard")`, as
+    """The guard model, from the one place agents get a model (`llm.get_llm("guard")`, as
     `guardrails.classify_injection_llm` does). None in stub mode. No model ID is written here:
     the old code hard-coded one, against the project rule (CLAUDE.md, config/models.yaml)."""
     try:
-        from claimsense.agents.llm import get_llm
+        from claimsense.llm import get_llm
 
         return get_llm("guard")
     except Exception as exc:  # noqa: BLE001 - no guard model means pattern checks only
@@ -696,7 +696,7 @@ def _get_extraction_llm():
         return _llm_cache["extraction"]
 
     try:
-        from claimsense.agents.llm import get_llm
+        from claimsense.llm import get_llm
 
         llm = get_llm("extraction")
         _llm_cache["extraction"] = llm

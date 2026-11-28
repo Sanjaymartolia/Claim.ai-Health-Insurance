@@ -95,7 +95,7 @@ def test_each_architecture_runs_and_the_calculator_makes_the_money(e1, two_cases
 
 
 def test_same_model_sets_every_role_and_restores(e1):
-    from claimsense.agents import llm
+    from claimsense import llm
 
     before = dict(llm.MODELS)
     with R.same_model("x/model"):

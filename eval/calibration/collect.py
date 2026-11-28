@@ -149,7 +149,7 @@ def _real_outputs(splits: list[str], retrieval: str) -> list[Any]:
 
 
 def collect(args: argparse.Namespace) -> int:
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     out = Path(args.out)
     if out.exists():
@@ -236,7 +236,7 @@ def _ragas_scores(
 def _rubric_scores(
     items: list[CalibrationItem], rows: dict[str, dict[str, Any]], rubric_file: Path
 ) -> tuple[str, dict[str, float], dict[str, dict[str, bool]]]:
-    from claimsense.agents.llm import MODELS
+    from claimsense.llm import MODELS
 
     rubric = rubric_file.read_text("utf-8")
     scores: dict[str, float] = {}

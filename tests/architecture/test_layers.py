@@ -22,6 +22,7 @@ SRC = pathlib.Path(claimsense.__file__).resolve().parent
 LAYERS = {
     "contracts": 0,
     "clauses": 0,
+    "llm": 0,
     "config": 0,
     "tracing": 0,
     "calc": 1,
@@ -48,7 +49,6 @@ ONLY = {
 #: Upward imports that exist today -> the task that removes them.
 KNOWN = {
     ("mcp_servers", "graph"): "P-01: approvals import ReviewDecision/Status from graph.state",
-    ("guardrails", "agents"): "T-11: injection patterns, as_data, DATA_RULE live in agents",
     ("hooks", "agents"): "T-12: tool access control lives in agents/permissions.py",
 }
 

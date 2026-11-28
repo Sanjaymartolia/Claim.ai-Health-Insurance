@@ -12,14 +12,14 @@ code changes; independent work continues meanwhile.
 | T-03 | Layer rule as a test, with a shrinking list of known exceptions | 3 |
 | T-07 | Clause catalogue moved to layer 0 (`claimsense/clauses.py`, ADR-0017) | 4 |
 | T-10 | Claims-db records to `mcp_servers/records.py`; `in_bill_duplicates` and `real_calculate` to `calc` (ADR-0018) | 5 |
+| T-11 | Model access to `claimsense/llm.py`; injection cues and the span check to `guardrails` (ADR-0019) | 6 |
+| T-06 | The injection-pattern lists: one base list in guardrails, extended there and in `input_guardrails`; no copy left | 6 |
 
 ## Next
 
 | ID | Task | Value | Risk | Notes |
 |---|---|---|---|---|
-| T-11 | Move `as_data`, `DATA_RULE` and the injection patterns to `guardrails` (their owner); agents import them | Medium | Medium | Rule 2 code in one place |
 | T-12 | Tool access control (`agents/permissions.py`) and hooks: decide the owner | Medium | Medium | |
-| T-06 | Examine the three injection-pattern lists for real duplication | Medium | Low | |
 | T-08 | `hooks._budgets_config` reads YAML itself; use `load_config` with the same tolerance | Low | Low | |
 | T-09 | Mutable module state: `llm.MODELS` rewritten by experiments | Low | Low | Document or replace with a context manager |
 | T-13 | Duplicate ADR number 0005 (two files) | Low | Low | Docs only |

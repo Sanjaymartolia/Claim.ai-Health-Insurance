@@ -404,7 +404,7 @@ def _adapter(calculator: str, pass_documents: bool) -> ClaimSenseAdapter:
 
 
 def _mode() -> str:
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     return "stub" if stub_mode() else "llm"
 

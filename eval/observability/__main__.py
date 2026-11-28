@@ -96,7 +96,7 @@ def _start(force_stub: bool) -> tuple[str, str | None]:
     problem = otel.langsmith_problem()
     if problem:
         return "", problem
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     return ("stub" if stub_mode() else "real"), None
 

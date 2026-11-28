@@ -35,7 +35,7 @@ Python 3.11+ · Pydantic v2 · LangGraph (+ SQLite checkpointer, store) · FastM
 · Chroma + rank-bm25 + cross-encoder reranker · FastAPI (streaming) · OpenRouter · pytest · ruff
 · Langfuse/LangSmith · Prometheus + Grafana · Docker Compose · GitHub Actions.
 Prompts and model IDs live only in `config/models.yaml` — never hard-code a model ID.
-Model IDs: since `models.yaml` version 2 (13 Nov 2026) `agents/llm.py::MODELS` reads every agent
+Model IDs: since `models.yaml` version 2 (13 Nov 2026) `llm.py::MODELS` reads every agent
 role (`ROLES`, including `reflector`) from the YAML; `CLAIMSENSE_MODEL_<ROLE>` overrides one role.
 Since version 4 (28 Nov) the roles the code asks for, `ROLES` and the YAML are one set
 (`tests/test_config.py`), and an unknown role raises instead of getting the coverage model. A new
@@ -86,7 +86,7 @@ which area a file belongs to.
 | `src/claimsense/api/`, `ui/`, `docker-compose.yml`, `.github/`, `monitoring/` | Deploy & Ops | L13 CI, L16 |
 | `data/`, `docs/` | Domain & Product (data), everyone (docs) | — |
 
-Packages are layered (`docs/architecture/ARCHITECTURE_MAP.md`): contracts/config → calc, retrieval,
+Packages are layered (`docs/architecture/ARCHITECTURE_MAP.md`): contracts/config/clauses/llm → calc, retrieval,
 ingestion, memory → mcp_servers → guardrails, hooks → agents → graph → api, reflexion → ui. A
 package imports only its own layer or lower; `calc` imports only `contracts`; `ui` only `api`.
 `tests/architecture/test_layers.py` enforces it, and its `KNOWN` list of today's exceptions may only

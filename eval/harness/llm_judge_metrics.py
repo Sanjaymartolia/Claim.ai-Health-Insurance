@@ -187,8 +187,8 @@ def _build_scorer():  # noqa: ANN202 - ragas types are not importable without th
     try:
         from openai import AsyncOpenAI
 
-        from claimsense.agents.llm import MODELS
         from claimsense.config import openrouter_api_key
+        from claimsense.llm import MODELS
     except ImportError as e:  # pragma: no cover
         raise JudgeUnavailableError(f"judge dependencies missing: {e}") from e
 

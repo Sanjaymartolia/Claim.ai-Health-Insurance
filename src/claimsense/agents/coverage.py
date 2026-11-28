@@ -15,8 +15,8 @@ from pydantic import BaseModel, Field
 
 from claimsense import clauses as C
 from claimsense.contracts import AgentName, Claim, Worksheet
+from claimsense.llm import DATA_RULE, as_data, get_llm
 
-from .llm import DATA_RULE, as_data, get_llm
 from .permissions import ToolBelt
 from .services import Services
 

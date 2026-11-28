@@ -34,7 +34,7 @@ from pathlib import Path
 
 import dspy
 
-from claimsense.agents.llm import MODELS
+from claimsense.llm import MODELS
 from claimsense.reflexion.cases import load_cases, stub_services_factory
 from claimsense.reflexion.dspy_coverage import (
     ChooseClauses,

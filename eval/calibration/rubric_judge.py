@@ -19,8 +19,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from claimsense.agents.llm import as_data
 from claimsense.config import load_config
+from claimsense.llm import as_data
 from eval.harness.loader import REPO_ROOT
 
 #: `structured(prompt, schema) -> schema instance`. The default calls the `judge` model.

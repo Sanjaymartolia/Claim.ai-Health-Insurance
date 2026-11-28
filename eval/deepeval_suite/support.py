@@ -23,7 +23,7 @@ from eval.harness.loader import REPO_ROOT
 
 
 def mode() -> str:
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     return "stub" if stub_mode() else "real"
 

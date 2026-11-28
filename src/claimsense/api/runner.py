@@ -242,8 +242,8 @@ class CaseService:
         first: bool = False,
         admissible: bool = True,
     ) -> Iterator[Event]:
-        from claimsense.agents.llm import stub_mode
         from claimsense.hooks.hooks import AuditLog
+        from claimsense.llm import stub_mode
 
         run_id = uuid.uuid4().hex  # this run, apart from every other run of the same claim
         run = {

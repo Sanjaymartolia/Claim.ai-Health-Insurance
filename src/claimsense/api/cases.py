@@ -128,7 +128,7 @@ def _stream(events: Iterator[Event]) -> StreamingResponse:
 
 
 def _start(cases: CaseService, case_id: str, packet: dict[str, Any], who: Reviewer):
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     if "claim" not in packet and stub_mode():
         raise HTTPException(422, "stub mode reads no documents: send a pre-extracted claim")

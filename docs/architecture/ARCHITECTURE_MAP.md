@@ -10,7 +10,7 @@ A package may import only packages in its own layer or a lower one.
 
 | Layer | Packages | Responsibility |
 |---|---|---|
-| 0 | `contracts`, `config`, `tracing`, `clauses` | Shared data types (frozen; changed only by a reviewed contracts PR), the repository root and settings, tracing redaction |
+| 0 | `contracts`, `config`, `tracing`, `clauses`, `llm` | Shared data types (frozen; changed only by a reviewed contracts PR), the repository root and settings, tracing redaction |
 | 1 | `calc`, `retrieval`, `ingestion`, `memory` | Money (rule 1), policy search, policy-document ingestion, claim history |
 | 2 | `mcp_servers` | Tools: claims database, approvals, tariff, policy search, calculator, as MCP servers |
 | 3 | `guardrails`, `hooks` | Input/output checks; tool ACL, budget, audit |
@@ -23,14 +23,13 @@ A package may import only packages in its own layer or a lower one.
 
 ## 2. Imports that run against the layers
 
-Removed so far: `calc` → `agents` (rounds 4 and 5), `mcp_servers` → `agents` (round 5). Remaining:
+Removed so far: `calc` → `agents` (rounds 4 and 5), `mcp_servers` → `agents` (round 5), `guardrails` → `agents` (round 6). Remaining:
 
 Top-level imports (run at import time):
 
 | From → to | Where | What is imported | Cause |
 |---|---|---|---|
 | `mcp_servers` → `graph` | `approvals.py` | `ReviewDecision`, `Status` | Approval types live in the graph state (they are stored in checkpoints) |
-| `guardrails` → `agents` | `guardrails.py` | `INJECTION_PATTERNS`, `verify_spans`, `as_data`, `DATA_RULE` | Injection patterns and the data-tagging rule live in `agents` |
 | `hooks` → `agents` | `hooks.py` | `TOOL_ACL`, `ToolBelt`, `ToolPermissionError` | Tool access control lives in `agents/permissions.py` |
 
 Lazy imports (inside functions) close these into cycles: `agents`↔`hooks`, `agents`↔`mcp_servers`,

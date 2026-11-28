@@ -10,7 +10,7 @@ import re
 
 from pydantic import BaseModel, Field
 
-from claimsense.agents.llm import get_llm
+from claimsense.llm import get_llm
 
 from .evaluator import Mistake
 

@@ -61,7 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 def _llm_mode() -> str:
     try:
-        from claimsense.agents.llm import stub_mode
+        from claimsense.llm import stub_mode
     except ImportError:  # no .[agents]: the case routes answer 503 anyway
         return "unavailable"
     return "stub" if stub_mode() else "real"

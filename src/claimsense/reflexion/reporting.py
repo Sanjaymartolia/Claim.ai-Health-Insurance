@@ -9,8 +9,8 @@ from __future__ import annotations
 import json
 from decimal import Decimal
 
-from claimsense.agents.llm import stub_mode
 from claimsense.contracts import LessonStatus
+from claimsense.llm import stub_mode
 
 from .metrics import CaseResult, summarize
 from .playbook import Playbook

@@ -7,10 +7,9 @@ import pathlib
 import pytest
 import yaml
 
-from claimsense import config
-from claimsense.agents import llm
+from claimsense import config, llm
 
-SRC = pathlib.Path(llm.__file__).resolve().parents[1]
+SRC = pathlib.Path(llm.__file__).resolve().parent  # src/claimsense
 
 
 def _roles_requested_in_code() -> set[str]:

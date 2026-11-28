@@ -14,7 +14,7 @@ the security scoreboard does (`eval/security/scoreboard.py`): attack success on 
 injections shown to the reviewer, honest claims decided right, and clean claims sent to a person
 (legitimate work blocked).
 
-Same model: for the run, every role in `claimsense.agents.llm.MODELS` is set to the config's
+Same model: for the run, every role in `claimsense.llm.MODELS` is set to the config's
 model (resolved from `config/models.yaml`) and the model cache is cleared; both are restored after.
 
 Output: runs/experiments/<label>/: one scorecard per harness condition, compare.json, compare.md,
@@ -54,7 +54,7 @@ QUESTIONS = {
 
 @contextlib.contextmanager
 def same_model(model: str) -> Iterator[None]:
-    from claimsense.agents import llm
+    from claimsense import llm
 
     saved = dict(llm.MODELS)
     llm.MODELS.update(dict.fromkeys(llm.MODELS, model))

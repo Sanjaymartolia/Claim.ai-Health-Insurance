@@ -55,10 +55,11 @@ def get_llm(role: str):
     if role not in MODELS:  # never another role's model: that hid the guard and judge models
         raise KeyError(f"no model role {role!r}; the roles are {sorted(MODELS)}")
     from langchain_openai import ChatOpenAI  # imported lazily so tests need no key
+    from pydantic import SecretStr
 
     return ChatOpenAI(
         model=MODELS[role],
-        api_key=os.environ["OPENROUTER_API_KEY"],
+        api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
         base_url="https://openrouter.ai/api/v1",
         temperature=0,
     )

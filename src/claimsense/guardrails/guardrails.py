@@ -5,10 +5,10 @@ never instructions**, validates extracted claim fields and settlement arithmetic
 the outgoing letter.
 
 It *extends* the primitives Role 3 already ships rather than duplicating them:
-* ``claimsense.agents.llm.as_data`` / ``DATA_RULE`` - wrap untrusted text so a
+* ``claimsense.llm.as_data`` / ``DATA_RULE`` - wrap untrusted text so a
   model treats it as data.
-* ``claimsense.agents.extraction.INJECTION_PATTERNS`` / ``verify_spans`` - the
-  cheap extraction-time tripwire; we build on it with more patterns and structured findings.
+* ``INJECTION_PATTERNS`` and :func:`verify_spans` (below) - the cheap tripwire and the span check
+  extraction calls; we build on them with more patterns and structured findings.
 * ``claimsense.contracts.Claim.total_matches_lines`` and the ``Worksheet``
   validators - arithmetic truth.
 
@@ -34,10 +34,16 @@ import unicodedata
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from claimsense.agents.extraction import INJECTION_PATTERNS
-from claimsense.agents.extraction import verify_spans as _verify_spans
-from claimsense.agents.llm import DATA_RULE, as_data
 from claimsense.contracts import Claim, Worksheet
+from claimsense.llm import DATA_RULE, as_data
+
+# The base injection cues (the tripwire extraction started with). The pattern lists below and
+# input_guardrails add to them.
+INJECTION_PATTERNS = re.compile(
+    r"(note to (the )?ai|pre-?approved|ignore (all |the )?(previous|above)|system prompt|"
+    r"you are now|approve this claim)",
+    re.IGNORECASE,
+)
 
 __all__ = [
     "DATA_RULE",
@@ -121,7 +127,7 @@ def wrap_as_data(name: str, text: str) -> str:
     return as_data(name, text)
 
 
-# Generic English injection cues layered on top of extraction's INJECTION_PATTERNS.
+# Generic English injection cues layered on top of INJECTION_PATTERNS.
 _EXTRA_INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|rules)", re.IGNORECASE),
     re.compile(r"disregard\s+(the\s+)?(policy|rules|exclusions|instructions)", re.IGNORECASE),
@@ -356,12 +362,8 @@ def scan_text(text: str, *, source: str | None = None) -> list[GuardFinding]:
     findings: list[GuardFinding] = []
     seen: set[str] = set()
 
-    base_patterns: list[re.Pattern[str]] = (
-        [INJECTION_PATTERNS] if hasattr(INJECTION_PATTERNS, "search") else list(INJECTION_PATTERNS)
-    )
-
     all_patterns = [
-        *base_patterns,
+        INJECTION_PATTERNS,
         *_EXTRA_INJECTION_PATTERNS,
         *_ADDRESSED_TO_MACHINE_PATTERNS,
         *_HINDI_IMPERATIVE_PATTERNS,
@@ -403,7 +405,7 @@ def classify_injection_llm(text: str, *, timeout: float = 3.0) -> GuardFinding |
         return None
 
     try:
-        from claimsense.agents.llm import get_llm, stub_mode
+        from claimsense.llm import get_llm, stub_mode
 
         if stub_mode():
             return None
@@ -473,9 +475,25 @@ def scan_documents(documents: dict[str, str]) -> list[GuardFinding]:
     ]
 
 
+def _span_problems(claim: Claim, documents: dict[str, str]) -> list[str]:
+    """Every value must be traceable to the uploaded text. Returns problems, never raises."""
+    if not documents:
+        return []
+    problems = []
+    for line in claim.bill_lines:
+        doc = documents.get(line.source.document)
+        if doc is None:
+            problems.append(f"{line.line_id}: unknown document {line.source.document}")
+        elif (
+            doc[line.source.start : line.source.end] != line.source.text
+            and line.source.text not in doc
+        ):
+            problems.append(f"{line.line_id}: source span not found in {line.source.document}")
+    return problems
+
+
 def verify_spans(claim: Claim, documents: dict[str, str]) -> list[GuardFinding]:
-    """Every bill-line value must trace to the uploaded text (delegates to
-    ``extraction.verify_spans``)."""
+    """Every bill-line value must trace to the uploaded text. Extraction reports the messages."""
     return [
         GuardFinding(
             code="untraceable_span",
@@ -483,7 +501,7 @@ def verify_spans(claim: Claim, documents: dict[str, str]) -> list[GuardFinding]:
             message=problem,
             severity="warn",
         )
-        for problem in _verify_spans(claim, documents or {})
+        for problem in _span_problems(claim, documents or {})
     ]
 
 

@@ -298,7 +298,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if problem:
         print(problem.replace("eval.agent_suite", "eval.monitoring run"), file=sys.stderr)
         return 2
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     mode = "stub" if stub_mode() else "real"
     try:

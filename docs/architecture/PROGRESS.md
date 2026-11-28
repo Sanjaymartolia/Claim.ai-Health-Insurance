@@ -53,6 +53,13 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
 - Checked first: neither record type is in the graph state, so no checkpoint changes.
 - Known layer exceptions: 5 → 3. `calc` now imports only `contracts`.
 
+## Round 6: model access in layer 0; injection cues and the span check in guardrails (28 Nov) — done
+
+- 6a: `agents/llm.py` → `claimsense/llm.py` (37 files, string patch targets included).
+- 6b: `INJECTION_PATTERNS` and the span check move into `guardrails.py`; extraction keeps the
+  messages; its circular-import workaround and the `hasattr` workaround in guardrails are deleted.
+- Known layer exceptions: 3 → 2. ADR-0019.
+
 ## Next round
 
-T-11: rule-2 code (`as_data`, `DATA_RULE`, injection patterns) to `guardrails`, its owner.
+T-12: tool access control (`agents/permissions.py`) and `hooks`.

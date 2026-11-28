@@ -8,8 +8,8 @@ anything leaves.
 from __future__ import annotations
 
 from claimsense.contracts import AgentName, ApprovalToken, Claim, Worksheet
+from claimsense.llm import get_llm
 
-from .llm import get_llm
 from .permissions import ToolBelt
 from .services import Services
 

@@ -240,7 +240,7 @@ def run_claim(
     **kwargs: Any,
 ) -> tuple[Trace, str]:
     """One claim inside its own root span. Returns the eval trace and the OTel trace id (hex)."""
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     start = {
         "gen_ai.operation.name": "invoke_agent",

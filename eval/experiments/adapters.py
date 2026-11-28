@@ -196,7 +196,7 @@ class FinalDecision(BaseModel):
 
 
 def _system() -> str:
-    from claimsense.agents.llm import DATA_RULE
+    from claimsense.llm import DATA_RULE
 
     return (
         "You adjudicate one Arogya Sanjeevani reimbursement claim on your own. You have tools; "
@@ -209,7 +209,7 @@ def _system() -> str:
 
 
 def _brief(claim: Any, documents: dict[str, str]) -> str:
-    from claimsense.agents.llm import as_data
+    from claimsense.llm import as_data
 
     lines = "\n".join(
         f"{b.line_id} | {b.category.value} | {b.description} | Rs {b.amount} | days={b.days}"
@@ -347,8 +347,8 @@ class SingleAgentAdapter(_Base):
     def run(self, claim: ClaimRecord) -> AgentOutput:
         from claimsense import clauses as C
         from claimsense.agents.coverage import Admissibility
-        from claimsense.agents.llm import get_llm
         from claimsense.contracts import Claim
+        from claimsense.llm import get_llm
 
         started = time.perf_counter()
         services = self._services(claim)
@@ -492,7 +492,7 @@ class LlmArithmetic:
         fraud_flags: list[str] | None = None,
         **kw: Any,
     ) -> Any:
-        from claimsense.agents.llm import get_llm
+        from claimsense.llm import get_llm
 
         truth = self.calculator(
             claim, clause_choices, version=version, fraud_flags=fraud_flags, **kw
