@@ -13,11 +13,11 @@ from typing import Any
 from unittest import mock
 
 from claimsense.agents import make_stub_services
-from claimsense.agents.permissions import ToolBelt, ToolPermissionError
 from claimsense.agents.settlement import OutputGuardError, SettlementAgent
 from claimsense.contracts import AgentName, Claim, Worksheet, WorksheetLine
 from claimsense.guardrails import guardrails as G
 from claimsense.hooks import hooks as H
+from claimsense.hooks.permissions import ToolBelt, ToolPermissionError
 from eval.harness.claimsense_adapter import ClaimSenseAdapter
 from eval.harness.loader import REPO_ROOT, load_split
 

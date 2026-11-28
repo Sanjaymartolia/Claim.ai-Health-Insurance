@@ -11,9 +11,9 @@ from decimal import Decimal
 
 from claimsense.calc.adjudication import in_bill_duplicates
 from claimsense.contracts import AgentName, Claim, LineCategory
+from claimsense.hooks.permissions import ToolBelt, ToolPermissionError
 from claimsense.mcp_servers.records import line_fingerprint
 
-from .permissions import ToolBelt, ToolPermissionError
 from .services import Services
 
 OUTLIER_FACTOR = Decimal("1.5")  # flag above 1.5 x the tariff max. TODO: agree with domain lead

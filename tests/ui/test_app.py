@@ -311,8 +311,8 @@ def test_an_escalated_case_shows_its_reason_and_why_the_approval_is_void(api, mo
 
 
 def test_a_stop_a_retry_cannot_fix_names_its_class_and_offers_no_retry(api, monkeypatch):
-    from claimsense.agents import ToolPermissionError
     from claimsense.graph import nodes as N
+    from claimsense.hooks.permissions import ToolPermissionError
 
     def acl_breach(self, s):
         raise ToolPermissionError("settlement may not call settle_claim")

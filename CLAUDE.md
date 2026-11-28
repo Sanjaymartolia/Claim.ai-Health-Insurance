@@ -89,6 +89,7 @@ which area a file belongs to.
 Packages are layered (`docs/architecture/ARCHITECTURE_MAP.md`): contracts/config/clauses/llm → calc, retrieval,
 ingestion, memory → mcp_servers → guardrails, hooks → agents → graph → api, reflexion → ui. A
 package imports only its own layer or lower; `calc` imports only `contracts`; `ui` only `api`.
+Imports inside a CLI `main()` are exempt (a composition root; ADR-0020).
 `tests/architecture/test_layers.py` enforces it, and its `KNOWN` list of today's exceptions may only
 shrink (each names its task in `docs/architecture/TASK_POOL.md`).
 

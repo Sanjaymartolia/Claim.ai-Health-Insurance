@@ -3,7 +3,9 @@
 The layers are described in docs/architecture/ARCHITECTURE_MAP.md, section 1.
 
 A package may import only its own layer or a lower one. Imports inside functions count too: they
-hide the same dependency. Imports under `if TYPE_CHECKING:` do not, because they never run.
+hide the same dependency. Two kinds do not count: imports under `if TYPE_CHECKING:`, which never
+run, and imports inside a function named `main`. A module's `main()` is a command-line entry point
+(`python -m claimsense.<module>`): it assembles the application, so it may reach any layer.
 
 `KNOWN` lists the upward imports that exist today, each with the task that removes it
 (docs/architecture/TASK_POOL.md). A new upward import fails the first test; an entry that no
@@ -49,7 +51,6 @@ ONLY = {
 #: Upward imports that exist today -> the task that removes them.
 KNOWN = {
     ("mcp_servers", "graph"): "P-01: approvals import ReviewDecision/Status from graph.state",
-    ("hooks", "agents"): "T-12: tool access control lives in agents/permissions.py",
 }
 
 
@@ -70,8 +71,14 @@ def _imports() -> list[tuple[str, str, str]]:
             if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.unparse(node.test)
             for child in ast.walk(node)
         }
+        entry_points = {  # composition roots: a CLI main() may import any layer
+            id(child)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "main"
+            for child in ast.walk(node)
+        }
         for node in ast.walk(tree):
-            if id(node) in type_only:
+            if id(node) in type_only or id(node) in entry_points:
                 continue
             if isinstance(node, ast.Import):
                 modules = [alias.name for alias in node.names]

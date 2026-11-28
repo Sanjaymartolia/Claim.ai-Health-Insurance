@@ -3,7 +3,7 @@
 Implements the control band from the reference architecture:
 *"Hooks pre-tool: permission + budget check - post-tool: log + scrub."*
 
-* **Permission** - reuses the project's single source of truth, ``agents.permissions.TOOL_ACL``
+* **Permission** - reuses the project's single source of truth, ``hooks.permissions.TOOL_ACL``
   (imported, never re-declared), so an agent can only reach the tools it is entitled to and a
   prompt-injected agent still cannot reach ``settle_claim``.
 * **Budget** - deterministic per-claim / per-agent / per-tool / repeated-call tool-call ceilings.
@@ -17,11 +17,11 @@ Implements the control band from the reference architecture:
 
 Why this module exists / how it actually runs
 ----------------------------------------------
-Role 3 already funnels every agent tool call through ``agents.permissions.ToolBelt.call`` (the one
+Role 3 already funnels every agent tool call through ``hooks.permissions.ToolBelt.call`` (the one
 interception seam) and records a minimal ``{agent, tool, allowed}`` line in ``services.tool_log``.
 Role 3 has **no** budget, **no** post-tool hook and **no** richer audit, and - critically - every
-agent builds a *plain* ``ToolBelt`` in its ``__init__`` (``from .permissions import ToolBelt``), so
-simply *defining* a hooked belt does nothing. :class:`HookedToolBelt` subclasses ``ToolBelt`` and
+agent builds a *plain* ``ToolBelt`` in its ``__init__`` (from ``claimsense.hooks.permissions``),
+so simply *defining* a hooked belt does nothing. :class:`HookedToolBelt` subclasses ``ToolBelt`` and
 runs the hooks around every ``call`` (drop-in: same ``call(name, **kwargs)`` API, same ``tool_log``
 entries). :func:`install_hooks` then swaps each already-built agent's
 ``.belt`` for a :class:`HookedToolBelt` **after** ``Team(...)`` is constructed - no Role 3 source,
@@ -54,9 +54,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from claimsense.agents.permissions import TOOL_ACL, ToolBelt, ToolPermissionError
 from claimsense.config import config_path
 from claimsense.contracts import AgentName
+from claimsense.hooks.permissions import TOOL_ACL, ToolBelt, ToolPermissionError
 
 if (
     TYPE_CHECKING

@@ -130,7 +130,7 @@ def test_the_history_write_goes_through_the_settlement_belt(team):
 
 
 def test_only_the_settlement_agent_may_write_history(team):
-    from claimsense.agents import ToolPermissionError
+    from claimsense.hooks.permissions import ToolPermissionError
 
     with pytest.raises(ToolPermissionError):
         team.fraud.belt.call("record_history", claim=None)

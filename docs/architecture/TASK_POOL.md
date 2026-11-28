@@ -14,12 +14,12 @@ code changes; independent work continues meanwhile.
 | T-10 | Claims-db records to `mcp_servers/records.py`; `in_bill_duplicates` and `real_calculate` to `calc` (ADR-0018) | 5 |
 | T-11 | Model access to `claimsense/llm.py`; injection cues and the span check to `guardrails` (ADR-0019) | 6 |
 | T-06 | The injection-pattern lists: one base list in guardrails, extended there and in `input_guardrails`; no copy left | 6 |
+| T-12 | Tool access control to `hooks/permissions.py`; CLI `main()` is a composition root (ADR-0020) | 7 |
 
 ## Next
 
 | ID | Task | Value | Risk | Notes |
 |---|---|---|---|---|
-| T-12 | Tool access control (`agents/permissions.py`) and hooks: decide the owner | Medium | Medium | |
 | T-08 | `hooks._budgets_config` reads YAML itself; use `load_config` with the same tolerance | Low | Low | |
 | T-09 | Mutable module state: `llm.MODELS` rewritten by experiments | Low | Low | Document or replace with a context manager |
 | T-13 | Duplicate ADR number 0005 (two files) | Low | Low | Docs only |
@@ -34,3 +34,4 @@ code changes; independent work continues meanwhile.
 | P-04 | Agent prompts inline in code (CLAUDE.md known drift, REF-16) | The owner's call per CLAUDE.md |
 | P-05 | Any change in `contracts/` | Needs a reviewed contracts PR |
 | P-06 | Hand-worked rounding cases for `calc/` (CI-H1) | The human writes `calc/` cases first |
+| P-07 | `eval/harness/llm_judge_metrics.py` loads the key from `.env` itself (`load_key_from_dotenv`) | CLAUDE.md rule 4 says keys come from environment variables only; removing it changes how the paid judge is run |

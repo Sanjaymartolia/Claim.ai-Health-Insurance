@@ -60,6 +60,13 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   messages; its circular-import workaround and the `hasattr` workaround in guardrails are deleted.
 - Known layer exceptions: 3 → 2. ADR-0019.
 
+## Round 7: tool access control in hooks; CLI main() as composition root (28 Nov) — done
+
+- `agents/permissions.py` → `hooks/permissions.py`; 14 files migrated; three `claimsense.agents`
+  re-exports deleted. The layer test exempts imports inside a CLI `main()`; a probe showed the
+  same upward import is allowed in `main()` and caught in an ordinary function.
+- Known layer exceptions: 2 → 1 (P-01 only). ADR-0020.
+
 ## Next round
 
-T-12: tool access control (`agents/permissions.py`) and `hooks`.
+Second scan for duplicate implementations and shallow modules (task pool: T-08, T-09, T-13).

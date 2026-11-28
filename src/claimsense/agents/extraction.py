@@ -9,9 +9,9 @@ from datetime import date
 from claimsense.contracts import AgentName, Claim
 from claimsense.guardrails.guardrails import classify_injection_llm, verify_spans
 from claimsense.guardrails.input_guardrails import classify_injection_fast
+from claimsense.hooks.permissions import ToolBelt
 from claimsense.llm import DATA_RULE, as_data, get_llm
 
-from .permissions import ToolBelt
 from .services import Services
 
 SYSTEM = f"""You extract hospital-claim packets into the Claim schema.

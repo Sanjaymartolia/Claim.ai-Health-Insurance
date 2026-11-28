@@ -465,7 +465,7 @@ def test_a_scope_breach_at_settlement_goes_to_a_person_but_an_acl_breach_still_s
     state = LocalRunner(Team(services)).run(room_breach_packet(), approve())
     assert state["status"] == "escalated" and "another claim" in state["escalation"]
 
-    from claimsense.agents import ToolPermissionError
+    from claimsense.hooks.permissions import ToolPermissionError
 
     def acl(**_kw):
         raise ToolPermissionError("settlement may not call settle_claim")

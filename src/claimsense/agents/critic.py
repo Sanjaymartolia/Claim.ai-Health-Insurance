@@ -9,9 +9,9 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from claimsense.contracts import AgentName, Claim, DeductionReason, Worksheet
+from claimsense.hooks.permissions import ToolBelt
 from claimsense.llm import DATA_RULE, as_data, get_llm
 
-from .permissions import ToolBelt
 from .services import Services
 
 

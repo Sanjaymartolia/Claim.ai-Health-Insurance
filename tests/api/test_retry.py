@@ -135,7 +135,7 @@ def test_a_retry_after_a_lost_settlement_reply_ends_settled_with_history(client,
 def test_a_security_stop_is_named_and_cannot_be_retried(client, monkeypatch):
     """A retry cannot fix an ACL breach (every retry failed the same way) and must not reset the
     tool budget: the case names the class and the route refuses."""
-    from claimsense.agents import ToolPermissionError
+    from claimsense.hooks.permissions import ToolPermissionError
 
     def acl_breach(self, s):
         raise ToolPermissionError("settlement may not call settle_claim")

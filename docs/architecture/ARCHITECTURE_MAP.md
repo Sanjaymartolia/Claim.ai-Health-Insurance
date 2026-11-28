@@ -23,14 +23,13 @@ A package may import only packages in its own layer or a lower one.
 
 ## 2. Imports that run against the layers
 
-Removed so far: `calc` → `agents` (rounds 4 and 5), `mcp_servers` → `agents` (round 5), `guardrails` → `agents` (round 6). Remaining:
+Removed so far: `calc` → `agents` (rounds 4 and 5), `mcp_servers` → `agents` (round 5), `guardrails` → `agents` (round 6), `hooks` → `agents` (round 7). Remaining:
 
 Top-level imports (run at import time):
 
 | From → to | Where | What is imported | Cause |
 |---|---|---|---|
 | `mcp_servers` → `graph` | `approvals.py` | `ReviewDecision`, `Status` | Approval types live in the graph state (they are stored in checkpoints) |
-| `hooks` → `agents` | `hooks.py` | `TOOL_ACL`, `ToolBelt`, `ToolPermissionError` | Tool access control lives in `agents/permissions.py` |
 
 Lazy imports (inside functions) close these into cycles: `agents`↔`hooks`, `agents`↔`mcp_servers`,
 `agents`↔`calc`, `agents`↔`guardrails`, `graph`↔`mcp_servers`. No cycle exists among top-level

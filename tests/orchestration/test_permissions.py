@@ -1,7 +1,7 @@
 import pytest
 
-from claimsense.agents import TOOL_ACL, ToolPermissionError
 from claimsense.contracts import AgentName
+from claimsense.hooks.permissions import TOOL_ACL, ToolPermissionError
 
 
 def test_only_settlement_agent_has_settle_claim():
