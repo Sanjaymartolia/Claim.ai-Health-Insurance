@@ -91,9 +91,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel
-
 from claimsense.contracts import Clause, RetrievedPassage
+from claimsense.mcp_servers.errors import ToolError
 
 if TYPE_CHECKING:  # import only for type checking; the real import is lazy (optional heavy deps)
     from claimsense.retrieval.search import FullClause, HybridRetriever, SearchHit
@@ -138,14 +137,6 @@ def _configured_effective_date() -> date:
         return date.fromisoformat(raw.strip())
     except ValueError:
         return UNKNOWN_EFFECTIVE_DATE
-
-
-class ToolError(BaseModel):
-    """Structured error returned at the MCP boundary instead of raising to an agent."""
-
-    error: str
-    code: str = "policy_kb_error"
-    retryable: bool = False
 
 
 # --------------------------------------------------------------------------------------------
@@ -333,7 +324,7 @@ def _tool_policy_search(query: str, category: str | None = None, k: int = 5):
     except (FileNotFoundError, ImportError) as exc:
         return ToolError(error=str(exc), code="kb_unavailable", retryable=False)
     except Exception as exc:  # defensive: an agent must never see a raw crash
-        return ToolError(error=f"policy search failed: {exc}")
+        return ToolError(error=f"policy search failed: {exc}", code="policy_kb_error")
     if not results:
         return ToolError(error="no matching clause", code="no_match")
     return results
@@ -352,7 +343,7 @@ def _tool_get_clause(clause_id: str):
     except (FileNotFoundError, ImportError) as exc:
         return ToolError(error=str(exc), code="kb_unavailable", retryable=False)
     except Exception as exc:  # defensive: an agent must never see a raw crash
-        return ToolError(error=f"get_clause failed: {exc}")
+        return ToolError(error=f"get_clause failed: {exc}", code="policy_kb_error")
     if clause is None:
         return ToolError(
             error=f"clause {clause_id!r} not found in policy wording", code="unknown_clause"

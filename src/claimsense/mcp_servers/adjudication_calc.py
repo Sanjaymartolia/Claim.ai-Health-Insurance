@@ -14,17 +14,10 @@ reported by the number of failed fields only, never their values: the claim hold
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 from claimsense.contracts import Claim, Worksheet
-
-
-class ToolError(BaseModel):
-    """Structured error returned at the MCP boundary instead of raising to an agent."""
-
-    error: str
-    code: str = "calc_error"
-    retryable: bool = False
+from claimsense.mcp_servers.errors import ToolError
 
 
 def _tool_calculate(

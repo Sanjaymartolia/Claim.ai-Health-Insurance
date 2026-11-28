@@ -81,7 +81,7 @@ _BENEFIT_ROWS = {
 
 
 @dataclass
-class Clause:
+class ParsedClause:
     clause_number: str
     displayed_number: str
     title: str
@@ -142,8 +142,8 @@ def extract_clauses(pdf_path: Path) -> tuple[list[dict[str, Any]], dict[str, Any
         raise FileNotFoundError(f"Policy PDF not found: {pdf_path}")
     digest = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
     reader = PdfReader(str(pdf_path))
-    clauses: list[Clause] = []
-    current: Clause | None = None
+    clauses: list[ParsedClause] = []
+    current: ParsedClause | None = None
     current_parent: str | None = None
     list_ordinals: dict[str, int] = {}
     list_context: dict[str, Any] | None = None
@@ -151,7 +151,7 @@ def extract_clauses(pdf_path: Path) -> tuple[list[dict[str, Any]], dict[str, Any
 
     def start_clause(number: str, displayed: str, title: str, page: int, source_line: str) -> None:
         nonlocal current, current_parent
-        current = Clause(number, displayed, title.strip(), page)
+        current = ParsedClause(number, displayed, title.strip(), page)
         current.add(page, source_line)
         clauses.append(current)
         current_parent = number
@@ -161,7 +161,7 @@ def extract_clauses(pdf_path: Path) -> tuple[list[dict[str, Any]], dict[str, Any
         ordinal = list_ordinals.get(current_parent, 0) + 1
         list_ordinals[current_parent] = ordinal
         number = f"{current_parent}.{ordinal}"
-        current = Clause(number, shown, title.strip(), page, list_context)
+        current = ParsedClause(number, shown, title.strip(), page, list_context)
         current.add(page, source_line)
         clauses.append(current)
 

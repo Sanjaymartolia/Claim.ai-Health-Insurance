@@ -118,3 +118,15 @@ the affected tests and checked callers, pins and checkpoint types. No blocker. F
 ## Round 13: the review's findings (28 Nov)
 
 See the table above.
+
+## Round 14: one name, one meaning (28 Nov) — done
+
+- `ToolError` was defined in each of the four MCP servers; now `mcp_servers/errors.py`, with `code`
+  required (the two calls that relied on a server default state it). MCP pins cover inputs only,
+  so they are unchanged.
+- `guardrails.assert_letter_ok` had no caller; it and its `OutputGuardViolation` (a second class of
+  that name) are deleted. The letter check is `output_guardrails.check_letter_safe`.
+- `ingestion`'s `Clause` (a parser's working record) is renamed `ParsedClause`: a different
+  concept from `contracts.Clause`, so renamed rather than merged.
+- Guard: `tests/architecture/test_unique_names.py`, written first and seen failing on all three.
+- Verified: ruff, mypy, pins, product tests, strict API, harness suite, eval tests, MCP end-to-end.

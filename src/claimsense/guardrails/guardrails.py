@@ -47,7 +47,6 @@ INJECTION_PATTERNS = re.compile(
 __all__ = [
     "GuardFinding",
     "GuardReport",
-    "OutputGuardViolation",
     "scan_text",
     "scan_text_with_llm",
     "classify_injection_llm",
@@ -58,7 +57,6 @@ __all__ = [
     "validate_worksheet_arithmetic",
     "check_payment_ceiling",
     "check_letter",
-    "assert_letter_ok",
     "screen_input",
     "screen_output",
     "is_injection",
@@ -108,10 +106,6 @@ class GuardReport:
 
     def flags(self) -> list[str]:
         return [f.to_flag() for f in self.findings]
-
-
-class OutputGuardViolation(ValueError):
-    """Raised by :func:`assert_letter_ok` when the outgoing letter fails a check."""
 
 
 # --------------------------------------------------------------------------------------------
@@ -751,13 +745,6 @@ def check_letter(claim: Claim, worksheet: Worksheet, letter: str) -> list[GuardF
             )
         )
     return findings
-
-
-def assert_letter_ok(claim: Claim, worksheet: Worksheet, letter: str) -> None:
-    """Raise :class:`OutputGuardViolation` if the letter fails any output check."""
-    problems = check_letter(claim, worksheet, letter)
-    if problems:
-        raise OutputGuardViolation("; ".join(p.message for p in problems))
 
 
 # --------------------------------------------------------------------------------------------

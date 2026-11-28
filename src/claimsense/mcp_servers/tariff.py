@@ -40,6 +40,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from claimsense.config import repo_root
+from claimsense.mcp_servers.errors import ToolError
 
 SYNTHETIC_DATA_DISCLAIMER = (
     "Synthetic reference range for anomaly screening only; not an official insurer tariff, "
@@ -74,14 +75,6 @@ def _resolve_tariff_csv() -> Path:
 # Contracts - defined locally so importing the plain callable stays
 # dependency-light (pydantic only).
 # --------------------------------------------------------------------------------------------
-class ToolError(BaseModel):
-    """Structured error returned at the MCP boundary instead of raising to an agent."""
-
-    error: str
-    code: str = "tariff_error"
-    retryable: bool = False
-
-
 class TariffRecord(BaseModel):
     """One expected-cost range for a procedure in a city tier. Monetary values are Decimal."""
 

@@ -19,7 +19,8 @@ import pytest
 from claimsense.contracts import ApprovalLevel, Worksheet, WorksheetLine
 from claimsense.mcp_servers import approvals as appr
 from claimsense.mcp_servers import claims_db
-from claimsense.mcp_servers.claims_db import ClaimsDatabase, ToolError
+from claimsense.mcp_servers.claims_db import ClaimsDatabase
+from claimsense.mcp_servers.errors import ToolError
 
 CLAIM = "CLM-T-001"
 SECRET = "test-only-approval-secret"  # noqa: S105 - signs approvals in an in-memory test database

@@ -13,22 +13,15 @@ import threading
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel
-
 from claimsense.config import claims_db_path
 from claimsense.contracts import ApprovalToken, Claim, DeductionReason, Worksheet
+from claimsense.mcp_servers.errors import ToolError
 from claimsense.mcp_servers.records import PastClaim, PolicyInfo, line_fingerprint
 
 try:
     from . import approvals as appr
 except ImportError:
     import approvals as appr
-
-
-class ToolError(BaseModel):
-    error: str
-    code: str = "claims_db_error"
-    retryable: bool = False
 
 
 _SCHEMA = """
