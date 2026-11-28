@@ -160,3 +160,38 @@ blocker. Findings and round 16:
 | Enum-copy guard matched exact strings only | nit | AST: any literal tuple/list/set/`Literal` naming two decisions, or both levels |
 
 Each strengthened guard was proved with a probe of the reviewer's example.
+
+## Acceptance criteria (29 Nov)
+
+| Criterion of the brief | State | Evidence |
+|---|---|---|
+| Each core business concept has one authoritative implementation | Met, except two items pending | Money: `calc` (rounding, DEC-04 rule, calculator entry point); clause ids: `clauses`; records: `mcp_servers/records`; settings and paths: `config`; model access: `llm`; tool errors: `mcp_servers/errors`. Pending: the eval reference calculator (P-02) and the two starter-pack mappings (P-03) |
+| Each core module has a clear responsibility and public interface | Met | Layer table and owners in `ARCHITECTURE_MAP.md` sections 1 and 4 |
+| No unexplained multiple implementations of the same semantics | Met | Duplicates found and removed: section 3 and the area review (section 5); `test_unique_names.py`, `test_single_sources.py`, `test_config.py` refuse new copies |
+| No unapproved circular dependencies between core modules | Met | `test_no_import_cycle_apart_from_the_known_exceptions`; the one known exception is P-01 |
+| Business logic decoupled from UI, storage, frameworks, external services | Met within the layers | `calc` imports only `contracts` and `clauses`; `ui` only `api`, `contracts`, `config`; model access behind `llm` |
+| New features within clear module boundaries | Met | CLAUDE.md states the layer rule, the config rule and the role rule, each with its test |
+| Critical standards have automated anti-regression checks | Met | 14 guard tests (listed below), each seen failing: written first, or proved with a probe |
+| Existing functionality, data compatibility and external contracts preserved | Met | No checkpointed type moved; resume payload kept a plain str; tool pins unchanged; harness suite composites unchanged; MCP end-to-end, strict-msgpack API tests and CI green |
+| Every batch independently reviewed | Met | Two independent reviews (rounds 1–12, rounds 12–15); all findings fixed in rounds 13 and 16 |
+
+Open, needing the owner's decision: P-01 to P-08 in `TASK_POOL.md`.
+
+### The guard tests
+
+| Standard | Test |
+|---|---|
+| Model roles: code, `ROLES` and YAML are one set | `tests/test_config.py::test_roles_code_and_config_name_the_same_models` |
+| Only `config` finds the repository and the config | `tests/test_config.py::test_only_the_config_module_decides_where_the_repository_is` |
+| One endpoint constant, one key reader | `tests/test_config.py::test_one_place_names_the_model_endpoint_and_one_reads_the_key` |
+| One claims-database path | `tests/test_config.py::test_one_function_says_where_the_claims_database_is` |
+| The guard model can answer the guard prompt | `tests/test_config.py::test_the_guard_model_can_answer_the_guard_prompt` |
+| Package layers | `tests/architecture/test_layers.py::test_no_new_import_runs_against_the_layers` |
+| Known exceptions only shrink | `tests/architecture/test_layers.py::test_the_list_of_known_exceptions_only_shrinks` |
+| No import cycles | `tests/architecture/test_layers.py::test_no_import_cycle_apart_from_the_known_exceptions` |
+| No reused ADR number | `tests/architecture/test_adr_numbers.py::test_no_new_adr_reuses_a_number` |
+| One class per name | `tests/architecture/test_unique_names.py::test_no_two_classes_share_a_name` |
+| Money rounded only in `calc` | `tests/architecture/test_single_sources.py::test_money_is_rounded_only_in_calc` |
+| Levels and decisions written once | `tests/architecture/test_single_sources.py::test_levels_and_decisions_are_written_once` |
+| `requirements.txt` mirrors `pyproject.toml` | `tests/architecture/test_single_sources.py::test_requirements_txt_mirrors_pyproject` |
+| Plain-string decision in the checkpoint | `tests/api/test_cases.py::test_the_resume_payload_carries_the_decision_as_a_plain_string` |
