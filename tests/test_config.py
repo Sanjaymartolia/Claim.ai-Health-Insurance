@@ -1,12 +1,63 @@
 """Model IDs live only in config/models.yaml (L16): the agents read them from there (AGT-09)."""
 
+import ast
 import os
+import pathlib
 
 import pytest
 import yaml
 
 from claimsense import config
 from claimsense.agents import llm
+
+SRC = pathlib.Path(llm.__file__).resolve().parents[1]
+
+
+def _roles_requested_in_code() -> set[str]:
+    """Every literal role passed to get_llm(...) anywhere in src/claimsense."""
+    roles = set()
+    for path in SRC.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if (
+                isinstance(node, ast.Call)
+                and getattr(node.func, "id", getattr(node.func, "attr", None)) == "get_llm"
+                and node.args
+                and isinstance(node.args[0], ast.Constant)
+            ):
+                roles.add(node.args[0].value)
+    return roles
+
+
+def test_roles_code_and_config_name_the_same_models():
+    """One source for model roles: the roles the code asks for, ROLES and the `models:` section
+    of models.yaml are the same set. A role missing from ROLES used to fall back to the coverage
+    model in silence (the guard and judge models were never used); a YAML role no code asks for
+    is dead configuration."""
+    requested = _roles_requested_in_code()
+    assert requested == set(llm.ROLES)
+    assert set(llm.ROLES) == set(_configured())
+
+
+def test_each_role_gets_its_own_model(monkeypatch):
+    monkeypatch.setenv("CLAIMSENSE_LLM", "real")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-not-used")
+    llm.get_llm.cache_clear()
+    try:
+        for role in ("guard", "judge"):
+            assert llm.get_llm(role).model_name == llm.MODELS[role]
+    finally:
+        llm.get_llm.cache_clear()
+
+
+def test_an_unknown_role_is_refused_not_given_another_model(monkeypatch):
+    monkeypatch.setenv("CLAIMSENSE_LLM", "real")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-not-used")
+    llm.get_llm.cache_clear()
+    try:
+        with pytest.raises(KeyError, match="no-such-role"):
+            llm.get_llm("no-such-role")
+    finally:
+        llm.get_llm.cache_clear()
 
 
 def _configured() -> dict:

@@ -37,6 +37,9 @@ Python 3.11+ · Pydantic v2 · LangGraph (+ SQLite checkpointer, store) · FastM
 Prompts and model IDs live only in `config/models.yaml` — never hard-code a model ID.
 Model IDs: since `models.yaml` version 2 (13 Nov 2026) `agents/llm.py::MODELS` reads every agent
 role (`ROLES`, including `reflector`) from the YAML; `CLAIMSENSE_MODEL_<ROLE>` overrides one role.
+Since version 4 (28 Nov) the roles the code asks for, `ROLES` and the YAML are one set
+(`tests/test_config.py`), and an unknown role raises instead of getting the coverage model. A new
+model role means: call `get_llm("<role>")`, add it to `ROLES`, add it to `models:`.
 `claimsense.config.config_path()` finds the file from any working directory. Known drift still open:
 the agent prompts are inline `SYSTEM` strings (`config/prompts/` holds only the judge's rubric,
 `judge.md`, since `models.yaml` version 3). Moving them is the Agents

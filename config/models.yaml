@@ -8,13 +8,17 @@
 #
 # version 3 (14 Nov 2026): the first file in prompts_dir, config/prompts/judge.md, the judge's
 # written rubric for calibration round 2 (eval/calibration/README.md). No model changes.
-version: 3
+#
+# version 4 (28 Nov 2026): the roles here are exactly the roles the code asks a model for
+# (tests/test_config.py checks). `judge` and `guard` were never read: get_llm gave them the
+# coverage model in silence. They now get the models below (both opt-in paths: the grounding
+# judge is off in settlement, the guard model needs CLAIMSENSE_GUARD_LLM=1). `supervisor` and
+# `fraud` were removed: no code asks for them (the supervisor and the fraud screen are code).
+version: 4
 
 models:
-  supervisor: openai/gpt-4.1-mini        # stronger model for supervisor + planner
   extraction: openai/gpt-4.1-mini
   coverage: openai/gpt-4.1-mini
-  fraud: openai/gpt-4.1-mini
   critic: openai/gpt-4.1-mini
   settlement: openai/gpt-4.1-mini
   reflector: openai/gpt-4.1               # Reflexion lessons only, never in the claim path

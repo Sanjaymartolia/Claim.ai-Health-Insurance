@@ -14,7 +14,8 @@ from functools import cache
 from claimsense.config import config_path, load_config
 
 #: The roles that call a model. Their IDs live only in config/models.yaml (L16, `models:`).
-ROLES = ("extraction", "coverage", "critic", "fraud", "settlement", "reflector")
+#: tests/test_config.py keeps this set equal to the roles the code asks for and to the YAML.
+ROLES = ("extraction", "coverage", "critic", "settlement", "reflector", "judge", "guard")
 
 
 def _models() -> dict[str, str]:
@@ -51,10 +52,12 @@ def get_llm(role: str):
         return None
     if not MODELS:
         raise RuntimeError(f"no model IDs: {config_path()} was not found (set CLAIMSENSE_CONFIG)")
+    if role not in MODELS:  # never another role's model: that hid the guard and judge models
+        raise KeyError(f"no model role {role!r}; the roles are {sorted(MODELS)}")
     from langchain_openai import ChatOpenAI  # imported lazily so tests need no key
 
     return ChatOpenAI(
-        model=MODELS.get(role, MODELS["coverage"]),
+        model=MODELS[role],
         api_key=os.environ["OPENROUTER_API_KEY"],
         base_url="https://openrouter.ai/api/v1",
         temperature=0,
