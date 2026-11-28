@@ -47,8 +47,6 @@ ONLY = {
 
 #: Upward imports that exist today -> the task that removes them.
 KNOWN = {
-    ("calc", "agents"): "T-10: in_bill_duplicates lives in agents/services.py",
-    ("mcp_servers", "agents"): "T-10: PolicyInfo, PastClaim, line_fingerprint live in agents",
     ("mcp_servers", "graph"): "P-01: approvals import ReviewDecision/Status from graph.state",
     ("guardrails", "agents"): "T-11: injection patterns, as_data, DATA_RULE live in agents",
     ("hooks", "agents"): "T-12: tool access control lives in agents/permissions.py",

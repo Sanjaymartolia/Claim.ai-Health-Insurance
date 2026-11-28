@@ -19,16 +19,14 @@ graph/ or agents/ should change when you do.
 
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-from pydantic import BaseModel, Field
-
 from claimsense import clauses as C
+from claimsense.calc.adjudication import in_bill_duplicates, real_calculate
 from claimsense.contracts import (
     ApprovalLevel,
     ApprovalToken,
@@ -41,52 +39,13 @@ from claimsense.contracts import (
     Worksheet,
     WorksheetLine,
 )
+from claimsense.mcp_servers.records import PastClaim, PolicyInfo, line_fingerprint
 
 PAISE = Decimal("0.01")
 
 
 def rupees(x: Decimal) -> Decimal:
     return x.quantize(PAISE, rounding=ROUND_HALF_UP)
-
-
-class PolicyInfo(BaseModel):
-    policy_number: str
-    period_start: date
-    period_end: date
-    first_inception: date  # waiting periods run from here, not from this year's renewal
-    sum_insured: Decimal
-    insured_pseudonym: str
-    declared_peds: list[str] = Field(default_factory=list)
-    city_tier: str = "tier_1"
-
-
-class PastClaim(BaseModel):
-    claim_id: str
-    policy_number: str
-    bill_fingerprints: list[str]
-    sub_limits_used: dict[str, Decimal] = Field(default_factory=dict)  # e.g. {"cataract": 30000}
-    admission_date: date
-
-
-def in_bill_duplicates(claim: Claim) -> dict[str, str]:
-    """{repeat line_id: first line_id} for lines billed twice inside one bill: same category, same
-    description (case and spacing ignored), same amount (B5 / DEC-04, ADR-0009). The fraud agent
-    flags them and the calculators deduct them, so both must use this one rule."""
-    first_seen: dict[tuple, str] = {}
-    repeats: dict[str, str] = {}
-    for line in claim.bill_lines:
-        key = (line.category, " ".join(line.description.lower().split()), line.amount)
-        if key in first_seen:
-            repeats[line.line_id] = first_seen[key]
-        else:
-            first_seen[key] = line.line_id
-    return repeats
-
-
-def line_fingerprint(claim: Claim, line_desc: str, amount: Decimal) -> str:
-    """Stable id for 'the same bill line submitted again' (duplicate-bill check)."""
-    key = f"{claim.policy_number}|{claim.admission_date}|{line_desc.strip().lower()}|{amount}"
-    return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
 @dataclass
@@ -251,17 +210,6 @@ def reference_calculate(
         total_payable=gross - co,
         fraud_flags=list(fraud_flags or []),
     )
-
-
-def real_calculate(
-    claim: Claim, clause_choices: dict[str, str], version: int = 1, fraud_flags=None, **_
-) -> Worksheet:
-    """Adapter onto the team calculator (T15). Swap it into Services.calculate on day 3."""
-    from claimsense.calc.adjudication import PolicyRules, adjudicate
-
-    ws = adjudicate(claim, clause_choices, PolicyRules())
-    # version / flags don't change any amount, so copying them on is safe
-    return ws.model_copy(update={"version": version, "fraud_flags": list(fraud_flags or [])})
 
 
 def real_services(*, check: bool = True) -> Services:

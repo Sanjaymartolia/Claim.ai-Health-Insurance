@@ -102,7 +102,7 @@ def main(argv=None) -> None:
     dev = load_cases(args.dev, split="dev")
     held = load_cases(heldout_dir, split="heldout")
     if args.calculator == "team":
-        from claimsense.agents.services import real_calculate
+        from claimsense.calc.adjudication import real_calculate
 
         factory = stub_services_factory(calculate=real_calculate)
     else:

@@ -5,8 +5,8 @@ from datetime import date
 from decimal import Decimal
 
 from claimsense import clauses as C
-from claimsense.agents.services import line_fingerprint
 from claimsense.contracts import Claim, Deduction, DeductionReason, Worksheet, WorksheetLine
+from claimsense.mcp_servers.records import line_fingerprint
 from claimsense.memory import HistoryStore
 
 DIAGNOSIS = "Senile cataract, left eye"

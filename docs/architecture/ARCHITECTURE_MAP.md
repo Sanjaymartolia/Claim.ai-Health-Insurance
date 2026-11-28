@@ -21,14 +21,14 @@ A package may import only packages in its own layer or a lower one.
 
 `eval/` sits outside the product and may import any layer.
 
-## 2. Imports that run against the layers (28 Nov)
+## 2. Imports that run against the layers
+
+Removed so far: `calc` → `agents` (rounds 4 and 5), `mcp_servers` → `agents` (round 5). Remaining:
 
 Top-level imports (run at import time):
 
 | From → to | Where | What is imported | Cause |
 |---|---|---|---|
-| `calc` → `agents` | `calc/adjudication.py` (lazy) | `in_bill_duplicates` | Lives in `agents/services.py` (T-10). The clause catalogue moved to layer 0 in round 4 |
-| `mcp_servers` → `agents` | `claims_db.py`, `seed_dev_policies.py` | `PolicyInfo`, `PastClaim`, `line_fingerprint` | Tool data types live in `agents/services.py` |
 | `mcp_servers` → `graph` | `approvals.py` | `ReviewDecision`, `Status` | Approval types live in the graph state (they are stored in checkpoints) |
 | `guardrails` → `agents` | `guardrails.py` | `INJECTION_PATTERNS`, `verify_spans`, `as_data`, `DATA_RULE` | Injection patterns and the data-tagging rule live in `agents` |
 | `hooks` → `agents` | `hooks.py` | `TOOL_ACL`, `ToolBelt`, `ToolPermissionError` | Tool access control lives in `agents/permissions.py` |

@@ -80,7 +80,7 @@ def claim():
 
 
 def _calc():
-    from claimsense.agents.services import real_calculate
+    from claimsense.calc.adjudication import real_calculate
 
     return real_calculate
 

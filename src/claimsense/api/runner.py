@@ -343,8 +343,9 @@ class CaseService:
 
             return real_services()
 
-        from claimsense.agents import PastClaim, PolicyInfo, make_stub_services
-        from claimsense.agents.services import real_calculate
+        from claimsense.agents import make_stub_services
+        from claimsense.calc.adjudication import real_calculate
+        from claimsense.mcp_servers.records import PastClaim, PolicyInfo
 
         raw_policy = packet.get("fixture_policy")
         policy = PolicyInfo.model_validate(raw_policy) if raw_policy else None

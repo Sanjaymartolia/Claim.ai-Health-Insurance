@@ -89,9 +89,9 @@ def test_retry_is_refused_when_nothing_stopped(client):
 def test_a_retry_after_a_lost_settlement_reply_ends_settled_with_history(client, monkeypatch):
     """The write committed but its answer never came (an MCP timeout). The retry used to be
     refused as a second payment, so a paid claim read 'escalated' and kept no claim history."""
-    from claimsense.agents import PolicyInfo
     from claimsense.api import runner as R
     from claimsense.mcp_servers.claims_db import ClaimsDatabase
+    from claimsense.mcp_servers.records import PolicyInfo
 
     monkeypatch.setenv("CLAIMSENSE_APPROVAL_SECRET", "test-only-approval-secret-0123456789")
     db = ClaimsDatabase(":memory:")

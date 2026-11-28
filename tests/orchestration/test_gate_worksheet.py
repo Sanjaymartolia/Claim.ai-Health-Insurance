@@ -10,10 +10,11 @@ from decimal import Decimal
 
 import pytest
 
-from claimsense.agents import PolicyInfo, Team, make_stub_services
+from claimsense.agents import Team, make_stub_services
 from claimsense.agents.services import stub_clause
 from claimsense.contracts import DeductionReason, RetrievedPassage
 from claimsense.graph import LocalRunner, Status
+from claimsense.mcp_servers.records import PolicyInfo
 
 from .conftest import POLICY, C, room_breach_packet
 

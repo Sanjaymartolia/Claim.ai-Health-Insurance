@@ -48,7 +48,7 @@ _REPO_ROOT = repo_root()
 if importlib.util.find_spec("eval") is None:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from claimsense.agents.services import PolicyInfo  # noqa: E402
+from claimsense.mcp_servers.records import PolicyInfo  # noqa: E402
 from eval.harness.claimsense_adapter import ClaimSenseAdapter  # noqa: E402
 from eval.harness.loader import DEV_DIR, read_jsonl, strip_eval_only  # noqa: E402
 from eval.harness.models import ClaimRecord  # noqa: E402

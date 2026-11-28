@@ -45,7 +45,14 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   now runs before every commit).
 - Verified: lint, format, product tests, mypy, pins, harness suite, eval tests. ADR-0017.
 
+## Round 5: claims-db records and the calculator entry point with their owners (28 Nov) — done
+
+- `PolicyInfo`, `PastClaim`, `line_fingerprint` → `mcp_servers/records.py`; `in_bill_duplicates`
+  and `real_calculate` → `calc/adjudication.py`; 30 files migrated; the `claimsense.agents`
+  re-exports of the two record types deleted. ADR-0018.
+- Checked first: neither record type is in the graph state, so no checkpoint changes.
+- Known layer exceptions: 5 → 3. `calc` now imports only `contracts`.
+
 ## Next round
 
-T-10: move `PolicyInfo`, `PastClaim`, `line_fingerprint` and `in_bill_duplicates` out of
-`agents/services.py`, which removes two more known exceptions.
+T-11: rule-2 code (`as_data`, `DATA_RULE`, injection patterns) to `guardrails`, its owner.

@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any
 
 from claimsense import clauses as C
-from claimsense.agents import PastClaim, PolicyInfo, Services, make_stub_services
+from claimsense.agents import Services, make_stub_services
 from claimsense.contracts import (
     Deduction,
     DeductionReason,
@@ -42,6 +42,7 @@ from claimsense.contracts import (
     Worksheet,
     WorksheetLine,
 )
+from claimsense.mcp_servers.records import PastClaim, PolicyInfo
 
 from .evaluator import DevCase
 

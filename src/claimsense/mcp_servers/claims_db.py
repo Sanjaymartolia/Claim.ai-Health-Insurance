@@ -16,8 +16,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
-from claimsense.agents.services import PastClaim, PolicyInfo, line_fingerprint
 from claimsense.contracts import ApprovalToken, Claim, DeductionReason, Worksheet
+from claimsense.mcp_servers.records import PastClaim, PolicyInfo, line_fingerprint
 
 try:
     from . import approvals as appr

@@ -36,8 +36,9 @@ from typing import Any
 
 from claimsense.config import ENV_VARS
 from claimsense.contracts import ApprovalToken, Claim, Clause, RetrievedPassage, Worksheet
+from claimsense.mcp_servers.records import PastClaim, PolicyInfo
 
-from .services import PastClaim, PolicyInfo, Services
+from .services import Services
 
 #: Settings each server reads. Nothing else of this process's environment reaches it.
 SERVER_ENV = {

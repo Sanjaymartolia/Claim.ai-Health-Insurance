@@ -13,7 +13,8 @@ from datetime import date
 from decimal import Decimal
 
 from claimsense import clauses as C
-from claimsense.agents import PolicyInfo, Team, make_stub_services
+from claimsense.agents import Team, make_stub_services
+from claimsense.mcp_servers.records import PolicyInfo
 
 from .build import build_graph, memory_checkpointer, resume, start
 

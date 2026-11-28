@@ -194,7 +194,7 @@ def main() -> None:
 
     from langgraph.types import Command
 
-    from claimsense.agents import PolicyInfo, Team, make_stub_services
+    from claimsense.agents import Team, make_stub_services
     from claimsense.agents.llm import get_llm
     from claimsense.agents.services import real_services
     from claimsense.graph.build import (
@@ -204,6 +204,7 @@ def main() -> None:
         sqlite_checkpointer,
     )
     from claimsense.graph.state import initial_state
+    from claimsense.mcp_servers.records import PolicyInfo
     from claimsense.reflexion import Playbook, edits_from_state, write_edits
 
     llm = get_llm("coverage")

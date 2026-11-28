@@ -1,7 +1,7 @@
 """adjudication-calc MCP server (READ-ONLY). ClaimSense Role 4 (Tools, Control & Security), L7.
 
 One tool, ``calculate``: a claim and the clause chosen for each bill line in, the worksheet out.
-It wraps ``agents.services.real_calculate``, the team calculator in ``calc/adjudication.py``, so
+It wraps ``calc.adjudication.real_calculate``, the team calculator in ``calc/adjudication.py``, so
 there is no second calculator. Every rupee comes from code (rule 1): the caller sends clause ids,
 never an amount, and every deduction in the result cites its clause.
 
@@ -38,7 +38,7 @@ def _tool_calculate(
     Returns a ``Worksheet``: every amount comes from the team calculator and every deduction cites
     its clause. Returns a ``ToolError`` when the claim or a clause choice is not valid.
     """
-    from claimsense.agents.services import real_calculate
+    from claimsense.calc.adjudication import real_calculate
 
     try:
         parsed = Claim.model_validate(claim)

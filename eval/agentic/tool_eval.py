@@ -22,7 +22,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from claimsense import clauses as C
-from claimsense.agents.services import real_calculate
+from claimsense.calc.adjudication import real_calculate
 from claimsense.contracts import ApprovalLevel, ApprovalToken, Claim, Worksheet, WorksheetLine
 from claimsense.mcp_servers import approvals, claims_db, policy_kb, tariff
 from claimsense.retrieval.index import StaleIndexError

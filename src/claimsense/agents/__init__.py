@@ -5,7 +5,7 @@ from .critic import CriticAgent, CriticReport
 from .extraction import ExtractionAgent
 from .fraud import FraudAgent
 from .permissions import TOOL_ACL, ToolBelt, ToolPermissionError
-from .services import PastClaim, PolicyInfo, Services, make_stub_services, reference_calculate
+from .services import Services, make_stub_services, reference_calculate
 from .settlement import OutputGuardError, SettlementAgent
 
 
@@ -29,8 +29,6 @@ __all__ = [
     "ExtractionAgent",
     "FraudAgent",
     "OutputGuardError",
-    "PastClaim",
-    "PolicyInfo",
     "Services",
     "SettlementAgent",
     "TOOL_ACL",

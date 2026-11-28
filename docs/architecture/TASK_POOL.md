@@ -11,12 +11,12 @@ code changes; independent work continues meanwhile.
 | T-02 | One rule for the repository root and the config path; dead bootstraps deleted; `model_for` deleted | 2 |
 | T-03 | Layer rule as a test, with a shrinking list of known exceptions | 3 |
 | T-07 | Clause catalogue moved to layer 0 (`claimsense/clauses.py`, ADR-0017) | 4 |
+| T-10 | Claims-db records to `mcp_servers/records.py`; `in_bill_duplicates` and `real_calculate` to `calc` (ADR-0018) | 5 |
 
 ## Next
 
 | ID | Task | Value | Risk | Notes |
 |---|---|---|---|---|
-| T-10 | Move `PolicyInfo`, `PastClaim`, `line_fingerprint`, `in_bill_duplicates` out of `agents/services.py` to the layer that owns them | High | Medium | Check MCP tool schemas and pins after the move |
 | T-11 | Move `as_data`, `DATA_RULE` and the injection patterns to `guardrails` (their owner); agents import them | Medium | Medium | Rule 2 code in one place |
 | T-12 | Tool access control (`agents/permissions.py`) and hooks: decide the owner | Medium | Medium | |
 | T-06 | Examine the three injection-pattern lists for real duplication | Medium | Low | |

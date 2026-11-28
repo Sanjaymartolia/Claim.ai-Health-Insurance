@@ -88,7 +88,7 @@ def main(argv=None) -> None:
         "--calculator",
         choices=["reference", "team"],
         default="reference",
-        help="'team' uses the team calculator through agents.services.real_calculate",
+        help="'team' uses the team calculator through calc.adjudication.real_calculate",
     )
     ap.add_argument(
         "--skip",
@@ -106,7 +106,7 @@ def main(argv=None) -> None:
     cases = load_cases(args.cases, split="dev")
     assert all(c.split == "dev" for c in cases)
     if args.calculator == "team":
-        from claimsense.agents.services import real_calculate
+        from claimsense.calc.adjudication import real_calculate
 
         factory = stub_services_factory(calculate=real_calculate)
     else:

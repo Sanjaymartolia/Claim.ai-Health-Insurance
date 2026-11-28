@@ -6,8 +6,9 @@ from decimal import Decimal
 import pytest
 
 from claimsense import clauses as C
-from claimsense.agents import PolicyInfo, Team, make_stub_services
+from claimsense.agents import Team, make_stub_services
 from claimsense.contracts import ApprovalDecision
+from claimsense.mcp_servers.records import PolicyInfo
 
 
 def span(text="row"):

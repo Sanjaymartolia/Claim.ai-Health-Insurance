@@ -264,20 +264,15 @@ class ClaimSenseAdapter:
     def _load() -> dict[str, Any]:
         """Import the product once, and explain clearly if it cannot be imported."""
         try:
-            from claimsense.agents import (
-                PastClaim,
-                PolicyInfo,
-                Team,
-                make_stub_services,
-                reference_calculate,
-            )
+            from claimsense.agents import Team, make_stub_services, reference_calculate
 
             # Not re-exported from `claimsense.agents`, so it comes from its own module. Imported
             # here rather than inside the "real" branch so a missing symbol fails at construction
             # time with a clear message, not half way through a 20-claim run.
             from claimsense.agents.llm import stub_mode
-            from claimsense.agents.services import real_calculate
+            from claimsense.calc.adjudication import real_calculate
             from claimsense.graph.local import LocalRunner
+            from claimsense.mcp_servers.records import PastClaim, PolicyInfo
         except ImportError as e:  # pragma: no cover - depends on the install
             raise PipelineUnavailableError(
                 f'cannot import the ClaimSense pipeline ({e}). Run: pip install -e ".[dev]"'

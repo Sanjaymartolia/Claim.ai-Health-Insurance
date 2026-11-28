@@ -13,8 +13,8 @@ policy (docs/memory-policy.md) and the tests (tests/memory/).
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
-    from claimsense.agents.services import PastClaim
     from claimsense.contracts import Claim, Worksheet
+    from claimsense.mcp_servers.records import PastClaim
 
 __all__ = ["HistoryStore"]
 
