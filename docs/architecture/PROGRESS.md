@@ -81,6 +81,14 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   `llm` internals. `llm.every_role_uses(model)` now does it; eval's copy is deleted and its test
   moved to the product tests.
 
+## Round 10: forwarding functions (28 Nov) — done
+
+- AST scan for functions whose body is only `return other(...)`: 6 found. Deletion test:
+  `guardrails.wrap_as_data` had no caller, and `DATA_RULE` was re-exported by guardrails without
+  a user; both deleted (guardrails no longer imports `as_data`/`DATA_RULE`). Kept: the four
+  claims-db module functions (they bind the shared database and are the pinned tool
+  definitions) and the tracing exporter's `force_flush` (required by the exporter interface).
+
 ## Next round
 
-T-15: a scan for forwarding functions that fail the deletion test.
+Convergence check: the remaining high-value items in the task pool need a decision (P-01 to P-07).

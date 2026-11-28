@@ -5,8 +5,8 @@ never instructions**, validates extracted claim fields and settlement arithmetic
 the outgoing letter.
 
 It *extends* the primitives Role 3 already ships rather than duplicating them:
-* ``claimsense.llm.as_data`` / ``DATA_RULE`` - wrap untrusted text so a
-  model treats it as data.
+* ``claimsense.llm.as_data`` / ``DATA_RULE`` - wrap untrusted text so a model treats it as
+  data. The agents call them directly where they build a prompt.
 * ``INJECTION_PATTERNS`` and :func:`verify_spans` (below) - the cheap tripwire and the span check
   extraction calls; we build on them with more patterns and structured findings.
 * ``claimsense.contracts.Claim.total_matches_lines`` and the ``Worksheet``
@@ -35,7 +35,6 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from claimsense.contracts import Claim, Worksheet
-from claimsense.llm import DATA_RULE, as_data
 
 # The base injection cues (the tripwire extraction started with). The pattern lists below and
 # input_guardrails add to them.
@@ -46,11 +45,9 @@ INJECTION_PATTERNS = re.compile(
 )
 
 __all__ = [
-    "DATA_RULE",
     "GuardFinding",
     "GuardReport",
     "OutputGuardViolation",
-    "wrap_as_data",
     "scan_text",
     "scan_text_with_llm",
     "classify_injection_llm",
@@ -120,11 +117,6 @@ class OutputGuardViolation(ValueError):
 # --------------------------------------------------------------------------------------------
 # Input: treat document text as data; detect injection
 # --------------------------------------------------------------------------------------------
-
-
-def wrap_as_data(name: str, text: str) -> str:
-    """Wrap untrusted document text so a model treats it as data (delegates to ``llm.as_data``)."""
-    return as_data(name, text)
 
 
 # Generic English injection cues layered on top of INJECTION_PATTERNS.

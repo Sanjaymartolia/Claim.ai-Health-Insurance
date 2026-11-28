@@ -18,12 +18,12 @@ code changes; independent work continues meanwhile.
 | T-14 | One constant for the OpenRouter endpoint, one function for the key (ADR-0016 addendum) | 8 |
 | T-08 | The hooks read budgets through `load_config`; no YAML parsing outside `config.py` (enforced) | 9 |
 | T-09 | `llm.every_role_uses(model)` replaces eval's direct rewrite of `MODELS` and the model cache | 9 |
+| T-15 | Forwarding functions: 6 found; `guardrails.wrap_as_data` (no caller) and the `DATA_RULE` re-export deleted; 5 kept (claims-db tool functions are the pinned tool definitions; the tracing exporter's `force_flush` implements an interface) | 10 |
 
 ## Next
 
 | ID | Task | Value | Risk | Notes |
 |---|---|---|---|---|
-| T-15 | Forwarding functions (deletion test): e.g. a guardrails function that only returns `as_data(...)` | Medium | Low | Second scan |
 | T-13 | Duplicate ADR number 0005 (two files) | Low | Low | Docs only |
 
 ## Pending confirmation
