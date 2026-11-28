@@ -3,6 +3,9 @@
 **Status:** proposed
 **Owner / layers:** Knowledge & Memory — L9 (with Tools & Security, Agents & Orchestration)
 **Date:** 2026-11-09
+**Note (28 Nov 2026):** two ADRs carry the number 0005. This one is "memory ownership"; the other is
+[0005-heldout-scoring.md](0005-heldout-scoring.md). Cite it as "ADR-0005 (memory ownership)". New ADRs
+never reuse a number (`tests/architecture/test_adr_numbers.py`).
 
 ## Context
 L9 belongs to Knowledge & Memory, and `src/claimsense/memory/` was empty. Teammates have since built

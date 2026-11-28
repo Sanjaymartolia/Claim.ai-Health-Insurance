@@ -89,6 +89,12 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   claims-db module functions (they bind the shared database and are the pinned tool
   definitions) and the tracing exporter's `force_flush` (required by the exporter interface).
 
+## Round 11: duplicate ADR number (28 Nov) — done
+
+- ADR-0005 is used twice (held-out scoring, memory ownership). Both now name the other and how to
+  cite each; `tests/architecture/test_adr_numbers.py` fails on any new reuse (a planted 0016
+  duplicate made it fail). Renumbering was rejected: it would break about a dozen citations.
+
 ## Next round
 
 Convergence check: the remaining high-value items in the task pool need a decision (P-01 to P-07).

@@ -3,6 +3,9 @@
 **Status:** proposed
 **Owner / layers:** Eval & Red-Team — L13, L15
 **Date:** 2026-11-10
+**Note (28 Nov 2026):** two ADRs carry the number 0005. This one is "held-out scoring"; the other is
+[0005-memory-ownership.md](0005-memory-ownership.md). Cite it as "ADR-0005 (held-out scoring)". New ADRs
+never reuse a number (`tests/architecture/test_adr_numbers.py`).
 
 ## Context
 The production-grade number comes from the 60-claim held-out set in `../claimsense-heldout/`,
