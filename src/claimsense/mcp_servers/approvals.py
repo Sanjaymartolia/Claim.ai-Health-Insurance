@@ -51,50 +51,20 @@ import hmac
 import os
 import secrets
 import sqlite3
-import sys
 import threading
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from typing import Any, Protocol
 
-
-def _ensure_claimsense_on_path() -> None:
-    """Put the repo's ``src`` on ``sys.path`` when this module is run as a flat file.
-
-    A no-op once ``claimsense`` is importable (for example when this file has been moved into
-    ``src/claimsense/mcp_servers/`` for the final integration).
-    """
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for cand in candidates:
-        if (cand / "claimsense").is_dir():
-            sys.path.insert(0, str(cand))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from claimsense.contracts import (  # noqa: E402
+from claimsense.contracts import (
     ApprovalDecision,
     ApprovalLevel,
     ApprovalToken,
     Worksheet,
 )
-from claimsense.graph.state import ReviewDecision, Status  # noqa: E402
+from claimsense.graph.state import ReviewDecision, Status
 
 __all__ = [
     # configuration
@@ -154,18 +124,10 @@ def senior_threshold_inr() -> Decimal:
             return Decimal(env)
         except InvalidOperation:
             pass
-    from claimsense.config import config_path
+    from claimsense.config import load_config
 
-    repo = os.environ.get("CLAIMSENSE_REPO")
-    cfg = config_path()
-    if repo and not os.environ.get("CLAIMSENSE_CONFIG"):
-        cfg = Path(repo) / "config" / "models.yaml"
     try:
-        import yaml  # pyyaml is a core dependency
-
-        with cfg.open(encoding="utf-8") as fh:
-            data = yaml.safe_load(fh) or {}
-        return Decimal(str(data["approval"]["senior_threshold_inr"]))
+        return Decimal(str(load_config()["approval"]["senior_threshold_inr"]))
     except (OSError, KeyError, TypeError, InvalidOperation, ImportError):
         return Decimal("100000")
 

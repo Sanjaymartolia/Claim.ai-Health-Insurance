@@ -19,8 +19,10 @@ from typing import Any
 
 from pypdf import PdfReader
 
+from claimsense.config import repo_root
+
 # src/claimsense/ingestion/<this file> -> repository root
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = repo_root()
 DEFAULT_POLICY = "data/policy/new_india/policy_wording.pdf"
 DEFAULT_RAW_OUTPUT = "data/processed/extracted_clauses_raw.jsonl"
 DEFAULT_STRUCTURED_OUTPUT = "data/processed/policy_clauses_structured.jsonl"

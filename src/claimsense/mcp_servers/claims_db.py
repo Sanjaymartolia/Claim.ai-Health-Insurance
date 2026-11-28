@@ -10,39 +10,14 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-import sys
 import threading
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from pathlib import Path
 
 from pydantic import BaseModel
 
-
-def _ensure_claimsense_on_path() -> None:
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for candidate in candidates:
-        if (candidate / "claimsense").is_dir():
-            sys.path.insert(0, str(candidate))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from claimsense.agents.services import PastClaim, PolicyInfo, line_fingerprint  # noqa: E402
-from claimsense.contracts import ApprovalToken, Claim, DeductionReason, Worksheet  # noqa: E402
+from claimsense.agents.services import PastClaim, PolicyInfo, line_fingerprint
+from claimsense.contracts import ApprovalToken, Claim, DeductionReason, Worksheet
 
 try:
     from . import approvals as appr

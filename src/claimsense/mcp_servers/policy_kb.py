@@ -86,45 +86,14 @@ from __future__ import annotations
 import functools
 import logging
 import os
-import sys
 import threading
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
 from typing import TYPE_CHECKING
 
+from pydantic import BaseModel
 
-# --------------------------------------------------------------------------------------------
-# Make the repository's ``claimsense`` package importable when this file is run from outside the
-# installed package (as the standalone Role 4 deliverable). It is a no-op once the module lives at
-# ``src/claimsense/mcp_servers/policy_kb.py``, because ``import claimsense`` then succeeds first.
-# Override the search root with CLAIMSENSE_SRC=/abs/path/to/ClaimSense-Insurance/src.
-# --------------------------------------------------------------------------------------------
-def _ensure_claimsense_on_path() -> None:
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for cand in candidates:
-        if (cand / "claimsense").is_dir():
-            sys.path.insert(0, str(cand))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from pydantic import BaseModel  # noqa: E402
-
-from claimsense.contracts import Clause, RetrievedPassage  # noqa: E402
+from claimsense.contracts import Clause, RetrievedPassage
 
 if TYPE_CHECKING:  # import only for type checking; the real import is lazy (optional heavy deps)
     from claimsense.retrieval.search import FullClause, HybridRetriever, SearchHit

@@ -29,41 +29,15 @@ those). Detection uses generic patterns and normalization.
 
 from __future__ import annotations
 
-import os
 import re
-import sys
 import unicodedata
 from dataclasses import dataclass, field
 from decimal import Decimal
-from pathlib import Path
 
-
-def _ensure_claimsense_on_path() -> None:
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for cand in candidates:
-        if (cand / "claimsense").is_dir():
-            sys.path.insert(0, str(cand))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from claimsense.agents.extraction import INJECTION_PATTERNS  # noqa: E402
-from claimsense.agents.extraction import verify_spans as _verify_spans  # noqa: E402
-from claimsense.agents.llm import DATA_RULE, as_data  # noqa: E402
-from claimsense.contracts import Claim, Worksheet  # noqa: E402
+from claimsense.agents.extraction import INJECTION_PATTERNS
+from claimsense.agents.extraction import verify_spans as _verify_spans
+from claimsense.agents.llm import DATA_RULE, as_data
+from claimsense.contracts import Claim, Worksheet
 
 __all__ = [
     "DATA_RULE",

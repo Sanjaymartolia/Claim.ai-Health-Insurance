@@ -90,3 +90,49 @@ def test_a_config_without_an_agent_role_is_refused(monkeypatch, tmp_path):
     monkeypatch.setenv("CLAIMSENSE_CONFIG", str(broken))
     with pytest.raises(RuntimeError, match="no model for"):
         llm._models()
+
+
+# ------------------------------------------------------------------ where the repository is
+CHECKOUT = SRC.parent.parent  # src/claimsense -> repository root
+
+
+def test_the_repository_root_is_the_override_then_the_working_folder_then_the_checkout(
+    monkeypatch, tmp_path
+):
+    """One rule finds config/, data/ and eval/ for every module (config.repo_root)."""
+    monkeypatch.delenv("CLAIMSENSE_REPO", raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert config.repo_root() == CHECKOUT  # a folder without config/models.yaml
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "models.yaml").write_text("models: {}\n", encoding="utf-8")
+    assert config.repo_root() == tmp_path  # a container runs from its app folder
+    monkeypatch.setenv("CLAIMSENSE_REPO", str(CHECKOUT))
+    assert config.repo_root() == CHECKOUT  # the override wins
+
+
+def test_the_config_file_follows_the_repository_root(monkeypatch, tmp_path):
+    monkeypatch.delenv("CLAIMSENSE_CONFIG", raising=False)
+    monkeypatch.setenv("CLAIMSENSE_REPO", str(tmp_path))
+    assert config.config_path() == tmp_path / "config" / "models.yaml"
+    monkeypatch.setenv("CLAIMSENSE_CONFIG", str(tmp_path / "other.yaml"))
+    assert config.config_path() == tmp_path / "other.yaml"
+
+
+def test_only_the_config_module_decides_where_the_repository_is():
+    """The repository root used to be found seven ways (each module walked its own parents or
+    read CLAIMSENSE_REPO / CLAIMSENSE_SRC itself). Only claimsense/config.py may do that now."""
+    offenders = []
+    for path in SRC.rglob("*.py"):
+        if path.name == "config.py" and path.parent == SRC:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for needle in (
+            "CLAIMSENSE_REPO",
+            "CLAIMSENSE_SRC",
+            '"CLAIMSENSE_CONFIG"',
+            ".resolve().parents[",
+            '"ClaimSense-Insurance"',
+        ):
+            if needle in text:
+                offenders.append(f"{path.relative_to(SRC)}: {needle}")
+    assert not offenders, offenders

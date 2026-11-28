@@ -35,43 +35,18 @@ schema and the existing ``CLAIMSENSE_CLAIMS_DB`` file.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import sys
 from pathlib import Path
 
+from claimsense.config import repo_root
 
-def _bootstrap_paths() -> Path:
-    """Put the repo's ``src`` (for ``claimsense``) and root (for ``eval``) on ``sys.path``.
-
-    Returns the located repository root. Honours ``CLAIMSENSE_SRC`` / ``CLAIMSENSE_REPO`` overrides,
-    and is a no-op for whichever of the two is already importable (e.g. when this file has been
-    moved into ``src/claimsense/mcp_servers/`` and only ``eval`` still needs locating).
-    """
-    here = Path(__file__).resolve()
-    repo_env = os.environ.get("CLAIMSENSE_REPO")
-    src_env = os.environ.get("CLAIMSENSE_SRC")
-    candidates: list[Path] = []
-    if repo_env:
-        candidates.append(Path(repo_env))
-    if src_env:
-        candidates.append(Path(src_env).parent)
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance",
-        here.parent / "ClaimSense-Insurance",
-        here.parents[3] if len(here.parents) > 3 else here.parent,  # src/claimsense/mcp_servers/..
-    ]
-    repo_root = next((c for c in candidates if (c / "src" / "claimsense").is_dir()), None)
-    if repo_root is None:
-        # Already-installed package: claimsense importable, find the repo for its ``eval`` package.
-        repo_root = next((c for c in candidates if (c / "eval").is_dir()), candidates[0])
-    for p in (str(repo_root / "src"), str(repo_root)):
-        if (Path(p) / "claimsense").is_dir() or (Path(p) / "eval").is_dir():
-            if p not in sys.path:
-                sys.path.insert(0, p)
-    return repo_root
-
-
-_REPO_ROOT = _bootstrap_paths()
+# The fixture mapping comes from the `eval` package at the repository root. It is importable when
+# this runs from the repository (or the container's app folder); from anywhere else, add the root.
+_REPO_ROOT = repo_root()
+if importlib.util.find_spec("eval") is None:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from claimsense.agents.services import PolicyInfo  # noqa: E402
 from eval.harness.claimsense_adapter import ClaimSenseAdapter  # noqa: E402

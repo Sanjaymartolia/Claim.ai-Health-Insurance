@@ -236,7 +236,7 @@ def _ragas_scores(
 def _rubric_scores(
     items: list[CalibrationItem], rows: dict[str, dict[str, Any]], rubric_file: Path
 ) -> tuple[str, dict[str, float], dict[str, dict[str, bool]]]:
-    from claimsense.config import model_for
+    from claimsense.agents.llm import MODELS
 
     rubric = rubric_file.read_text("utf-8")
     scores: dict[str, float] = {}
@@ -250,7 +250,7 @@ def _rubric_scores(
         failed = [name for name, ok in checks[item.item_id].items() if not ok]
         verdict = f"not supported ({', '.join(failed)})" if failed else "supported"
         print(f"  {item.item_id}: {verdict}", flush=True)  # ids and check names only (rule 4)
-    return model_for("judge"), scores, checks
+    return MODELS["judge"], scores, checks
 
 
 def _rows(path: Path | str) -> list[dict[str, Any]]:

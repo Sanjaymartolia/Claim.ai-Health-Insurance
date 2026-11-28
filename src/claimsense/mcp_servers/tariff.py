@@ -39,6 +39,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from claimsense.config import repo_root
+
 SYNTHETIC_DATA_DISCLAIMER = (
     "Synthetic reference range for anomaly screening only; not an official insurer tariff, "
     "policy limit, negotiated rate, or guaranteed payable amount."
@@ -53,37 +55,18 @@ _REQUIRED_COLUMNS = frozenset(
 
 
 # --------------------------------------------------------------------------------------------
-# Path resolution - machine-independent: env overrides first, otherwise derived from this file's
-# location. Works whether the module lives at ``src/claimsense/mcp_servers/tariff.py`` inside the
-# repo or ships next to a sibling ``ClaimSense-Insurance`` checkout. No absolute paths are baked in.
+# Path resolution: $CLAIMSENSE_TARIFF_CSV, else data/tariffs/ under the repository root
+# (claimsense.config.repo_root, the one rule for where data/ is). No absolute paths are baked in.
 # --------------------------------------------------------------------------------------------
-def _candidate_csv_paths() -> list[Path]:
-    env_csv = os.environ.get("CLAIMSENSE_TARIFF_CSV")
-    if env_csv:
-        return [Path(env_csv)]
-
-    candidates: list[Path] = []
-    env_repo = os.environ.get("CLAIMSENSE_REPO")
-    if env_repo:
-        candidates.append(Path(env_repo) / _CSV_RELPATH)
-
-    here = Path(__file__).resolve()
-    for ancestor in here.parents:
-        candidates.append(ancestor / _CSV_RELPATH)  # in-repo: data/ above us
-        candidates.append(ancestor / "ClaimSense-Insurance" / _CSV_RELPATH)  # sibling checkout
-    return candidates
-
-
 def _resolve_tariff_csv() -> Path:
-    """Return the first existing tariff CSV path, or raise a clear, actionable error."""
-    for cand in _candidate_csv_paths():
-        if cand.is_file():
-            return cand
+    """Return the tariff CSV path, or raise a clear, actionable error."""
+    env_csv = os.environ.get("CLAIMSENSE_TARIFF_CSV")
+    path = Path(env_csv) if env_csv else repo_root() / _CSV_RELPATH
+    if path.is_file():
+        return path
     raise FileNotFoundError(
-        f"tariff CSV not found: looked for {_CSV_RELPATH.as_posix()} near "
-        f"{Path(__file__).resolve().parent} and in a sibling ClaimSense-Insurance checkout. "
-        "Set CLAIMSENSE_TARIFF_CSV (full path to the CSV) or CLAIMSENSE_REPO (repo root) "
-        "to override."
+        f"tariff CSV not found at {path}. Set CLAIMSENSE_TARIFF_CSV to the CSV, or run from the "
+        "repository root (claimsense.config.repo_root)."
     )
 
 

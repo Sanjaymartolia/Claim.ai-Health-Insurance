@@ -34,6 +34,7 @@ from collections.abc import Iterable, Mapping
 from decimal import Decimal
 from typing import Any
 
+from claimsense.config import ENV_VARS
 from claimsense.contracts import ApprovalToken, Claim, Clause, RetrievedPassage, Worksheet
 
 from .services import PastClaim, PolicyInfo, Services
@@ -56,8 +57,8 @@ SERVER_ENV = {
         "CLAIMSENSE_SENIOR_THRESHOLD_INR",
     ),
 }
-#: Read by every server: where the code and the config are, and UTF-8 on Windows.
-SHARED_ENV = ("CLAIMSENSE_SRC", "CLAIMSENSE_REPO", "CLAIMSENSE_CONFIG", "PYTHONUTF8")
+#: Read by every server: where the repository and the config are, and UTF-8 on Windows.
+SHARED_ENV = (*ENV_VARS, "PYTHONUTF8")
 START_TIMEOUT = 600.0  # policy-kb opens its index before it answers: about two minutes cold
 CALL_TIMEOUT = 120.0
 _NOT_FOUND = object()
