@@ -95,6 +95,12 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   cite each; `tests/architecture/test_adr_numbers.py` fails on any new reuse (a planted 0016
   duplicate made it fail). Renumbering was rejected: it would break about a dozen citations.
 
-## Next round
+## Round 12: the claims database path (28 Nov) — done
 
-Convergence check: the remaining high-value items in the task pool need a decision (P-01 to P-07).
+- A last scan for settings read in more than one module found one: the claims database path, in
+  `claims_db` and `approvals` (synchronised only by a docstring). Now `config.claims_db_path()`;
+  test written first and seen failing. ADR-0016 addendum 2.
+
+## Convergence
+
+The task pool has no open item that can be done without a decision; P-01 to P-07 need the owner.

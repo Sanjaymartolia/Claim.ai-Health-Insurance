@@ -161,3 +161,18 @@ def test_every_role_uses_one_model_for_a_run_and_then_its_own():
     with llm.every_role_uses("x/model"):
         assert set(llm.MODELS.values()) == {"x/model"}
     assert llm.MODELS == before
+
+
+def test_one_function_says_where_the_claims_database_is(monkeypatch):
+    """claims_db and approvals each had a copy of this rule ("same default path as claims_db");
+    one SQLite file holds claims, settlements and approvals, so they must never disagree."""
+    monkeypatch.delenv("CLAIMSENSE_CLAIMS_DB", raising=False)
+    assert config.claims_db_path() == "claimsense_claims.db"
+    monkeypatch.setenv("CLAIMSENSE_CLAIMS_DB", "/data/claims.db")
+    assert config.claims_db_path() == "/data/claims.db"
+    copies = [
+        path.relative_to(SRC).as_posix()
+        for path in SRC.rglob("*.py")
+        if '"claimsense_claims.db"' in path.read_text(encoding="utf-8")
+    ]
+    assert copies == ["config.py"], copies

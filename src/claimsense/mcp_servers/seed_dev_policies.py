@@ -149,10 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--db",
         default=None,
-        help=(
-            "SQLite path for the claims DB "
-            "(defaults to CLAIMSENSE_CLAIMS_DB / claimsense_claims.db)."
-        ),
+        help=("SQLite path for the claims DB (defaults to claimsense.config.claims_db_path())."),
     )
     parser.add_argument(
         "--claims",

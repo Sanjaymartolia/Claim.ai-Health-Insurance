@@ -39,6 +39,12 @@ def config_path() -> Path:
     return repo_root() / "config" / "models.yaml"
 
 
+def claims_db_path() -> str:
+    """The claims database file, which holds claims, settlements and approvals in one SQLite file:
+    $CLAIMSENSE_CLAIMS_DB, else claimsense_claims.db in the working directory."""
+    return os.environ.get("CLAIMSENSE_CLAIMS_DB", "claimsense_claims.db")
+
+
 def load_config(path: Path | None = None) -> dict:
     """The parsed config file: `path`, else `config_path()` now (cached per path)."""
     return _load(Path(path) if path is not None else config_path())

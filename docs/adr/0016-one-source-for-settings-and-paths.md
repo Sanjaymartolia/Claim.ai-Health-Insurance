@@ -58,3 +58,11 @@ the only place that names the endpoint, and `config.openrouter_api_key()` the on
 that reads the key's value (it names the missing setting in its error).
 `tests/test_config.py::test_one_place_names_the_model_endpoint_and_one_reads_the_key` checks both.
 Whether eval may still load the key from `.env` itself is pending (task pool P-07).
+
+## Addendum 2, 28 November 2026: the claims database file
+
+`claims_db` and `approvals` each defined the claims database path (`CLAIMSENSE_CLAIMS_DB`, default
+`claimsense_claims.db`), kept in step only by a docstring ("same default path as claims_db"). One
+SQLite file holds claims, settlements and approvals, so the two must never disagree.
+`config.claims_db_path()` is now the only definition, with the same behaviour;
+`tests/test_config.py::test_one_function_says_where_the_claims_database_is` checks it.

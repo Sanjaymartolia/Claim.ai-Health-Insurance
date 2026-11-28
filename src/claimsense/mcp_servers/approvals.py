@@ -58,6 +58,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any, Protocol
 
+from claimsense.config import claims_db_path
 from claimsense.contracts import (
     ApprovalDecision,
     ApprovalLevel,
@@ -193,11 +194,6 @@ def _server_secret() -> bytes:
         if _EPHEMERAL_SECRET is None:
             _EPHEMERAL_SECRET = secrets.token_bytes(32)
         return _EPHEMERAL_SECRET
-
-
-def _default_claims_db_path() -> str:
-    """Same default path as ``claims_db`` so one SQLite file holds claims *and* approvals."""
-    return os.environ.get("CLAIMSENSE_CLAIMS_DB", "claimsense_claims.db")
 
 
 # ============================================================================================
@@ -412,7 +408,7 @@ class SqliteApprovalStore:
             self._owns = False
             self._lock = lock or threading.Lock()
         else:
-            self.path = path or _default_claims_db_path()
+            self.path = path or claims_db_path()
             self._conn = sqlite3.connect(self.path, check_same_thread=False)
             self._conn.row_factory = sqlite3.Row
             self._owns = True
