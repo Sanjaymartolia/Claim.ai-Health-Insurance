@@ -151,7 +151,7 @@ def test_single_agent_stops_at_the_tool_budget(e1, two_cases):
 
 
 def test_single_agent_picks_must_be_line_level_clauses_it_was_shown(two_cases, e1):
-    from claimsense.agents import clauses as C
+    from claimsense import clauses as C
 
     adapter = A.SingleAgentAdapter(next(c for c in e1 if c.condition == "C1"))
     claim = _parsed(adapter, two_cases[0])

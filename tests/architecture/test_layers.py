@@ -1,4 +1,6 @@
-"""The package layers of src/claimsense, checked on every import (docs/architecture/ARCHITECTURE_MAP.md).
+"""The package layers of src/claimsense, checked on every import.
+
+The layers are described in docs/architecture/ARCHITECTURE_MAP.md, section 1.
 
 A package may import only its own layer or a lower one. Imports inside functions count too: they
 hide the same dependency. Imports under `if TYPE_CHECKING:` do not, because they never run.
@@ -19,6 +21,7 @@ SRC = pathlib.Path(claimsense.__file__).resolve().parent
 
 LAYERS = {
     "contracts": 0,
+    "clauses": 0,
     "config": 0,
     "tracing": 0,
     "calc": 1,
@@ -44,7 +47,7 @@ ONLY = {
 
 #: Upward imports that exist today -> the task that removes them.
 KNOWN = {
-    ("calc", "agents"): "T-07, T-10: clause catalogue and in-bill duplicates live in agents",
+    ("calc", "agents"): "T-10: in_bill_duplicates lives in agents/services.py",
     ("mcp_servers", "agents"): "T-10: PolicyInfo, PastClaim, line_fingerprint live in agents",
     ("mcp_servers", "graph"): "P-01: approvals import ReviewDecision/Status from graph.state",
     ("guardrails", "agents"): "T-11: injection patterns, as_data, DATA_RULE live in agents",

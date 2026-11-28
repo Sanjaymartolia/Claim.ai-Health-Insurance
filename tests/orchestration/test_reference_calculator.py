@@ -13,7 +13,7 @@ Every expected figure is hand-worked (shown in the comments), not read back from
 
 from decimal import Decimal
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 from claimsense.agents.services import reference_calculate
 from claimsense.contracts import Claim, DeductionReason
 

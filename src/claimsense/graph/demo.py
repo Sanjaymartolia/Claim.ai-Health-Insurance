@@ -12,8 +12,8 @@ import argparse
 from datetime import date
 from decimal import Decimal
 
+from claimsense import clauses as C
 from claimsense.agents import PolicyInfo, Team, make_stub_services
-from claimsense.agents import clauses as C
 
 from .build import build_graph, memory_checkpointer, resume, start
 

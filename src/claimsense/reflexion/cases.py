@@ -32,8 +32,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from claimsense import clauses as C
 from claimsense.agents import PastClaim, PolicyInfo, Services, make_stub_services
-from claimsense.agents import clauses as C
 from claimsense.contracts import (
     Deduction,
     DeductionReason,

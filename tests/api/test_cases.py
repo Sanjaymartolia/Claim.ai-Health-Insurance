@@ -9,8 +9,8 @@ import pytest
 
 pytest.importorskip("langgraph.checkpoint.sqlite")
 
-from claimsense.agents.clauses import HOSPITALISATION  # noqa: E402
 from claimsense.api import demo  # noqa: E402
+from claimsense.clauses import HOSPITALISATION  # noqa: E402
 
 from .conftest import (  # noqa: E402
     ALICE,

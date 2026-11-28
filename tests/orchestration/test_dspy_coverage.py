@@ -13,8 +13,8 @@ import pytest
 
 dspy = pytest.importorskip("dspy")
 
+from claimsense import clauses as C  # noqa: E402
 from claimsense.agents import CoverageAgent, Team, make_stub_services  # noqa: E402
-from claimsense.agents import clauses as C  # noqa: E402
 from claimsense.agents.coverage import render_bill_lines, render_claim_context  # noqa: E402
 from claimsense.contracts import Claim  # noqa: E402
 from claimsense.graph import LocalRunner  # noqa: E402

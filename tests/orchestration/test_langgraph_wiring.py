@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("langgraph")
 
-from claimsense.agents import clauses as C  # noqa: E402
+from claimsense import clauses as C  # noqa: E402
 from claimsense.graph import build_graph, memory_checkpointer, resume, run_claim, start  # noqa: E402
 
 from .conftest import approve, room_breach_packet  # noqa: E402

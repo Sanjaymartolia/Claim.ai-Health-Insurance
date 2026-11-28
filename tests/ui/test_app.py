@@ -14,8 +14,8 @@ pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 import claimsense.ui  # noqa: E402
-from claimsense.agents.clauses import HOSPITALISATION  # noqa: E402
 from claimsense.api.demo import demo_packet  # noqa: E402
+from claimsense.clauses import HOSPITALISATION  # noqa: E402
 from claimsense.ui import views  # noqa: E402
 from tests.api.conftest import ALICE, ALICE_SENIOR, BOB  # noqa: E402
 

@@ -30,6 +30,22 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   a foreign-cwd check (repository root, tariff CSV, seeder dry run), MCP end-to-end.
 - Decision: `docs/adr/0016-one-source-for-settings-and-paths.md`.
 
+## Round 3: the layer rule as a test (28 Nov) — done
+
+- `tests/architecture/test_layers.py`: every runtime import checked against the layers; `calc`
+  imports only `contracts`, `ui` only `api`. Five known exceptions, each with its task; the list
+  can only shrink. A planted upward import in `calc/` made it fail.
+- Commit: `386fd5f`.
+
+## Round 4: the clause catalogue in layer 0 (28 Nov) — done
+
+- Moved `agents/clauses.py` to `claimsense/clauses.py`; 22 files migrated; no alias kept.
+- `calc` → `agents` now only for the lazy `in_bill_duplicates` import (T-10).
+- Also fixed: a line in `test_layers.py` over the 100-character limit (missed in round 3; lint
+  now runs before every commit).
+- Verified: lint, format, product tests, mypy, pins, harness suite, eval tests. ADR-0017.
+
 ## Next round
 
-T-03: the layer rule as a test, with today's exceptions listed so the list can only shrink.
+T-10: move `PolicyInfo`, `PastClaim`, `line_fingerprint` and `in_bill_duplicates` out of
+`agents/services.py`, which removes two more known exceptions.

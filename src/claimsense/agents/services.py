@@ -28,6 +28,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from claimsense import clauses as C
 from claimsense.contracts import (
     ApprovalLevel,
     ApprovalToken,
@@ -40,8 +41,6 @@ from claimsense.contracts import (
     Worksheet,
     WorksheetLine,
 )
-
-from . import clauses as C
 
 PAISE = Decimal("0.01")
 

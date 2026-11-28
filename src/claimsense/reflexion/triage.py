@@ -12,7 +12,7 @@ other id from a draft (REF-08: invented ids), and never invents one itself.
 
 from __future__ import annotations
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 
 from .evaluator import Mistake
 

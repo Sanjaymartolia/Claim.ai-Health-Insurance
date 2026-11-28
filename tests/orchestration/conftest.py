@@ -5,8 +5,8 @@ from decimal import Decimal
 
 import pytest
 
+from claimsense import clauses as C
 from claimsense.agents import PolicyInfo, Team, make_stub_services
-from claimsense.agents import clauses as C
 from claimsense.contracts import ApprovalDecision
 
 

@@ -329,7 +329,7 @@ class SingleAgentAdapter(_Base):
 
     def _stub_decision(self, claim: Any, services: Any) -> tuple:
         """No model (stub mode): top line-level search hit per line. Plumbing only."""
-        from claimsense.agents import clauses as C
+        from claimsense import clauses as C
 
         seen: dict[str, str] = {}
         picks = []
@@ -345,7 +345,7 @@ class SingleAgentAdapter(_Base):
         return final, seen, ["policy_search"] * len(claim.bill_lines), "stub"
 
     def run(self, claim: ClaimRecord) -> AgentOutput:
-        from claimsense.agents import clauses as C
+        from claimsense import clauses as C
         from claimsense.agents.coverage import Admissibility
         from claimsense.agents.llm import get_llm
         from claimsense.contracts import Claim
@@ -452,7 +452,7 @@ ARITHMETIC_SYSTEM = (
 
 def rules_in_words(claim: Any) -> str:
     """The calculator's rules (`calc.adjudication.PolicyRules`), as text for the model."""
-    from claimsense.agents import clauses as C
+    from claimsense import clauses as C
     from claimsense.calc.adjudication import FULLY_DEDUCTED, PolicyRules
 
     r = PolicyRules()
@@ -522,7 +522,7 @@ def to_worksheet(answer: LlmWorksheet, claim: Any, version: int, fraud_flags: An
     do not add up are scored as given; `reconciles` says whether the contract would accept them."""
     from decimal import Decimal
 
-    from claimsense.agents import clauses as C
+    from claimsense import clauses as C
     from claimsense.contracts import Deduction, DeductionReason, Worksheet, WorksheetLine
 
     def money(x: float) -> Decimal:

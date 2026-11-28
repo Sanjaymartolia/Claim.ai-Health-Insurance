@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 from claimsense.contracts import (
     Claim,
     Deduction,

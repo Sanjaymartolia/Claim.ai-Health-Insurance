@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 from claimsense.contracts import Claim, DeductionReason, Worksheet
 from claimsense.reflexion import Playbook, evaluate, local_run_fn, run_case, summarize
 from claimsense.reflexion.cases import (

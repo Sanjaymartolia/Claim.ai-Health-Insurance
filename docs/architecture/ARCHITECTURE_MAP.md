@@ -10,7 +10,7 @@ A package may import only packages in its own layer or a lower one.
 
 | Layer | Packages | Responsibility |
 |---|---|---|
-| 0 | `contracts`, `config`, `tracing` | Shared data types (frozen; changed only by a reviewed contracts PR), the repository root and settings, tracing redaction |
+| 0 | `contracts`, `config`, `tracing`, `clauses` | Shared data types (frozen; changed only by a reviewed contracts PR), the repository root and settings, tracing redaction |
 | 1 | `calc`, `retrieval`, `ingestion`, `memory` | Money (rule 1), policy search, policy-document ingestion, claim history |
 | 2 | `mcp_servers` | Tools: claims database, approvals, tariff, policy search, calculator, as MCP servers |
 | 3 | `guardrails`, `hooks` | Input/output checks; tool ACL, budget, audit |
@@ -27,7 +27,7 @@ Top-level imports (run at import time):
 
 | From → to | Where | What is imported | Cause |
 |---|---|---|---|
-| `calc` → `agents` | `calc/adjudication.py:13` | `agents.clauses` (clause ids) | The clause catalogue is a policy concept, but lives in `agents` |
+| `calc` → `agents` | `calc/adjudication.py` (lazy) | `in_bill_duplicates` | Lives in `agents/services.py` (T-10). The clause catalogue moved to layer 0 in round 4 |
 | `mcp_servers` → `agents` | `claims_db.py`, `seed_dev_policies.py` | `PolicyInfo`, `PastClaim`, `line_fingerprint` | Tool data types live in `agents/services.py` |
 | `mcp_servers` → `graph` | `approvals.py` | `ReviewDecision`, `Status` | Approval types live in the graph state (they are stored in checkpoints) |
 | `guardrails` → `agents` | `guardrails.py` | `INJECTION_PATTERNS`, `verify_spans`, `as_data`, `DATA_RULE` | Injection patterns and the data-tagging rule live in `agents` |

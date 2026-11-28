@@ -9,13 +9,13 @@ code changes; independent work continues meanwhile.
 |---|---|---|
 | T-01 | One set of model roles in code and YAML; no silent fallback model (SEC-1) | 1 |
 | T-02 | One rule for the repository root and the config path; dead bootstraps deleted; `model_for` deleted | 2 |
+| T-03 | Layer rule as a test, with a shrinking list of known exceptions | 3 |
+| T-07 | Clause catalogue moved to layer 0 (`claimsense/clauses.py`, ADR-0017) | 4 |
 
 ## Next
 
 | ID | Task | Value | Risk | Notes |
 |---|---|---|---|---|
-| T-03 | Layer rule as a test (`tests/architecture/`), with today's exceptions listed and shrinking | High: stops new upward imports | Low | Round 3 |
-| T-07 | Move the clause catalogue (`agents/clauses.py`) below `calc` | High: money layer stops depending on agents | Medium: many importers | Not into `contracts/` (that needs a reviewed contracts PR) |
 | T-10 | Move `PolicyInfo`, `PastClaim`, `line_fingerprint`, `in_bill_duplicates` out of `agents/services.py` to the layer that owns them | High | Medium | Check MCP tool schemas and pins after the move |
 | T-11 | Move `as_data`, `DATA_RULE` and the injection patterns to `guardrails` (their owner); agents import them | Medium | Medium | Rule 2 code in one place |
 | T-12 | Tool access control (`agents/permissions.py`) and hooks: decide the owner | Medium | Medium | |
