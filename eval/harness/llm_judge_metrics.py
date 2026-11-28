@@ -26,12 +26,10 @@ import os
 import re
 from pathlib import Path
 
+from claimsense.llm import OPENROUTER_BASE_URL  # noqa: E402 - the one place the endpoint is named
+
 from .loader import KNOWLEDGE_BASE, REPO_ROOT
 from .models import AgentOutput, ClaimRecord, EvalCase, MetricResult
-
-#: OpenRouter speaks the OpenAI wire format, so the plain `openai` provider works with a new base
-#: url. Kept here, not in a config file, because it is a property of OpenRouter, not a tuning knob.
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 
 def load_key_from_dotenv() -> bool:

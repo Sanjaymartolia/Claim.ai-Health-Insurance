@@ -25,7 +25,6 @@ DSPy run uses the same models as the agents and the same `CLAIMSENSE_MODEL_*` ov
 from __future__ import annotations
 
 import json
-import os
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -37,8 +36,9 @@ from dspy.lm15 import Message, Response, TextPart, Usage
 
 from claimsense.agents import CoverageAgent, Services, reference_calculate
 from claimsense.agents.coverage import SYSTEM, render_bill_lines, render_claim_context
+from claimsense.config import openrouter_api_key
 from claimsense.contracts import Claim, Lesson
-from claimsense.llm import MODELS, stub_mode
+from claimsense.llm import MODELS, OPENROUTER_BASE_URL, stub_mode
 
 from .evaluator import DevCase
 
@@ -373,8 +373,8 @@ def configure_dspy(cases: list[DevCase] | None = None, cache: bool = True) -> Mo
     if stub_mode():
         models = Models(StubLM(), OracleStubLM(cases or []), StubLM("stub-reflection"), "stub", {})
     else:
-        key = os.environ["OPENROUTER_API_KEY"]
-        base = "https://openrouter.ai/api/v1"
+        key = openrouter_api_key()
+        base = OPENROUTER_BASE_URL
         student_id, coach_id = MODELS["coverage"], MODELS["reflector"]
         models = Models(
             dspy.LM(

@@ -67,6 +67,12 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   same upward import is allowed in `main()` and caught in an ordinary function.
 - Known layer exceptions: 2 → 1 (P-01 only). ADR-0020.
 
+## Round 8: one endpoint constant, one key reader (28 Nov) — done
+
+- The OpenRouter endpoint had 3 copies; the key was read 3 ways. Now `llm.OPENROUTER_BASE_URL`
+  and `config.openrouter_api_key()`. New guard in `tests/test_config.py`, written first and seen
+  failing on the two extra copies. ADR-0016 addendum.
+
 ## Next round
 
-Second scan for duplicate implementations and shallow modules (task pool: T-08, T-09, T-13).
+T-08 (the hooks' own YAML reader) and T-09 (`llm.MODELS` rewritten by experiments).

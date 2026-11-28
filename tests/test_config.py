@@ -135,3 +135,21 @@ def test_only_the_config_module_decides_where_the_repository_is():
             if needle in text:
                 offenders.append(f"{path.relative_to(SRC)}: {needle}")
     assert not offenders, offenders
+
+
+def test_one_place_names_the_model_endpoint_and_one_reads_the_key():
+    """The OpenRouter endpoint was written in three files and the key read in three ways. Now
+    `llm.OPENROUTER_BASE_URL` is the endpoint and `config.openrouter_api_key()` reads the key."""
+    repo = SRC.parent.parent
+    url_files, key_reads = [], []
+    for folder in ("src", "eval", "scripts"):
+        for path in (repo / folder).rglob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            rel = path.relative_to(repo).as_posix()
+            if "openrouter.ai/api/v1" in text and rel != "src/claimsense/llm.py":
+                url_files.append(rel)
+            if folder == "src" and 'environ["OPENROUTER_API_KEY"]' in text:
+                if rel != "src/claimsense/config.py":
+                    key_reads.append(rel)
+    assert not url_files, url_files
+    assert not key_reads, key_reads

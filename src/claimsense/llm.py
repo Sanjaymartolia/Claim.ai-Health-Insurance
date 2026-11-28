@@ -11,7 +11,11 @@ import os
 import re
 from functools import cache
 
-from claimsense.config import config_path, load_config
+from claimsense.config import config_path, load_config, openrouter_api_key
+
+#: OpenRouter speaks the OpenAI wire format, so OpenAI-style clients work with this base url. Kept
+#: in code, not in models.yaml, because it is a property of OpenRouter, not a tuning knob.
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 #: The roles that call a model. Their IDs live only in config/models.yaml (L16, `models:`).
 #: tests/test_config.py keeps this set equal to the roles the code asks for and to the YAML.
@@ -59,8 +63,8 @@ def get_llm(role: str):
 
     return ChatOpenAI(
         model=MODELS[role],
-        api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
-        base_url="https://openrouter.ai/api/v1",
+        api_key=SecretStr(openrouter_api_key()),
+        base_url=OPENROUTER_BASE_URL,
         temperature=0,
     )
 

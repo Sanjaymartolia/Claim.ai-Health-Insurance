@@ -15,6 +15,7 @@ code changes; independent work continues meanwhile.
 | T-11 | Model access to `claimsense/llm.py`; injection cues and the span check to `guardrails` (ADR-0019) | 6 |
 | T-06 | The injection-pattern lists: one base list in guardrails, extended there and in `input_guardrails`; no copy left | 6 |
 | T-12 | Tool access control to `hooks/permissions.py`; CLI `main()` is a composition root (ADR-0020) | 7 |
+| T-14 | One constant for the OpenRouter endpoint, one function for the key (ADR-0016 addendum) | 8 |
 
 ## Next
 

@@ -49,3 +49,12 @@ The architecture scan of 28 November found the same questions answered in severa
   the guard model needs `CLAIMSENSE_GUARD_LLM=1`.
 - Data files are found the same way by every module, from the repository, a foreign working
   folder, or a container's app folder.
+
+## Addendum, 28 November 2026: the model endpoint and the key
+
+The OpenRouter endpoint was written in three files (`llm.py`, `reflexion/dspy_coverage.py`,
+`eval/harness/llm_judge_metrics.py`) and the key read three ways. `llm.OPENROUTER_BASE_URL` is now
+the only place that names the endpoint, and `config.openrouter_api_key()` the only product code
+that reads the key's value (it names the missing setting in its error).
+`tests/test_config.py::test_one_place_names_the_model_endpoint_and_one_reads_the_key` checks both.
+Whether eval may still load the key from `.env` itself is pending (task pool P-07).
