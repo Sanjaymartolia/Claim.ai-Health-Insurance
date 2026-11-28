@@ -50,11 +50,9 @@ import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from functools import lru_cache
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from claimsense.config import config_path
+from claimsense.config import load_config
 from claimsense.contracts import AgentName
 from claimsense.hooks.permissions import TOOL_ACL, ToolBelt, ToolPermissionError
 
@@ -85,18 +83,14 @@ class AuditUnavailable(RuntimeError):
 # --------------------------------------------------------------------------------------------
 # Budgets
 # --------------------------------------------------------------------------------------------
-@lru_cache(maxsize=4)
-def _budgets_config(cfg_path: str) -> dict:
-    """Read and cache the ``budgets:`` block of ``config/models.yaml`` (keyed by resolved path)."""
+def _budgets() -> dict:
+    """The ``budgets:`` block of ``config/models.yaml`` (``config.load_config``, cached per path);
+    ``{}`` when the file is missing or unreadable, so each caller uses its own default."""
     try:
-        import yaml
-
-        with Path(cfg_path).open(encoding="utf-8") as fh:
-            data = yaml.safe_load(fh) or {}
-        budgets = data.get("budgets") or {}
-        return budgets if isinstance(budgets, dict) else {}
-    except (OSError, TypeError, ValueError, ImportError):
+        budgets = load_config().get("budgets") or {}
+    except (OSError, TypeError, ValueError):
         return {}
+    return budgets if isinstance(budgets, dict) else {}
 
 
 def default_max_tool_calls_per_claim() -> int:
@@ -106,7 +100,7 @@ def default_max_tool_calls_per_claim() -> int:
     if env and env.isdigit():
         return int(env)
     try:
-        return int(_budgets_config(str(config_path()))["max_tool_calls_per_claim"])
+        return int(_budgets()["max_tool_calls_per_claim"])
     except (KeyError, TypeError, ValueError):
         return 40
 
@@ -118,7 +112,7 @@ def default_max_tool_calls_per_bill_line() -> int:
     if env and env.isdigit():
         return int(env)
     try:
-        return int(_budgets_config(str(config_path()))["max_tool_calls_per_bill_line"])
+        return int(_budgets()["max_tool_calls_per_bill_line"])
     except (KeyError, TypeError, ValueError):
         return 0
 
@@ -135,7 +129,7 @@ def default_max_calls_per_tool() -> int | None:
     env = os.environ.get("CLAIMSENSE_MAX_CALLS_PER_TOOL")
     if env and env.isdigit():
         return int(env)
-    val = _budgets_config(str(config_path())).get("max_calls_per_tool")
+    val = _budgets().get("max_calls_per_tool")
     try:
         return int(val) if val is not None else None
     except (TypeError, ValueError):
@@ -153,7 +147,7 @@ def default_max_repeated_calls() -> int | None:
     env = os.environ.get("CLAIMSENSE_MAX_REPEATED_CALLS")
     if env and env.isdigit():
         return int(env)
-    val = _budgets_config(str(config_path())).get("max_repeated_calls")
+    val = _budgets().get("max_repeated_calls")
     try:
         return int(val) if val is not None else None
     except (TypeError, ValueError):

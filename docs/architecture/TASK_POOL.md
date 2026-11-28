@@ -16,13 +16,14 @@ code changes; independent work continues meanwhile.
 | T-06 | The injection-pattern lists: one base list in guardrails, extended there and in `input_guardrails`; no copy left | 6 |
 | T-12 | Tool access control to `hooks/permissions.py`; CLI `main()` is a composition root (ADR-0020) | 7 |
 | T-14 | One constant for the OpenRouter endpoint, one function for the key (ADR-0016 addendum) | 8 |
+| T-08 | The hooks read budgets through `load_config`; no YAML parsing outside `config.py` (enforced) | 9 |
+| T-09 | `llm.every_role_uses(model)` replaces eval's direct rewrite of `MODELS` and the model cache | 9 |
 
 ## Next
 
 | ID | Task | Value | Risk | Notes |
 |---|---|---|---|---|
-| T-08 | `hooks._budgets_config` reads YAML itself; use `load_config` with the same tolerance | Low | Low | |
-| T-09 | Mutable module state: `llm.MODELS` rewritten by experiments | Low | Low | Document or replace with a context manager |
+| T-15 | Forwarding functions (deletion test): e.g. a guardrails function that only returns `as_data(...)` | Medium | Low | Second scan |
 | T-13 | Duplicate ADR number 0005 (two files) | Low | Low | Docs only |
 
 ## Pending confirmation

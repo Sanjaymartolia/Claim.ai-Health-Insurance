@@ -113,7 +113,6 @@ def test_budgets_are_read_from_the_checked_in_config(monkeypatch):
     monkeypatch.delenv("CLAIMSENSE_REPO", raising=False)
     monkeypatch.delenv("CLAIMSENSE_MAX_TOOL_CALLS", raising=False)
     monkeypatch.delenv("CLAIMSENSE_MAX_TOOL_CALLS_PER_LINE", raising=False)
-    H._budgets_config.cache_clear()
     expected = yaml.safe_load(config_path().read_text(encoding="utf-8"))["budgets"]
     assert H.default_max_tool_calls_per_claim() == expected["max_tool_calls_per_claim"]
     assert H.default_max_tool_calls_per_bill_line() == expected["max_tool_calls_per_bill_line"]

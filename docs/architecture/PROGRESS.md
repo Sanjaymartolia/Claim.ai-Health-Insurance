@@ -73,6 +73,14 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   and `config.openrouter_api_key()`. New guard in `tests/test_config.py`, written first and seen
   failing on the two extra copies. ADR-0016 addendum.
 
+## Round 9: the last direct YAML read; model pinning owned by llm (28 Nov) — done
+
+- T-08: the hooks read their budgets through `load_config()` (same fallback to defaults). No module
+  but `config.py` parses YAML now, and `tests/test_config.py` fails if one does.
+- T-09: not a bug (the eval helper cleared the model cache correctly), but eval reached into two
+  `llm` internals. `llm.every_role_uses(model)` now does it; eval's copy is deleted and its test
+  moved to the product tests.
+
 ## Next round
 
-T-08 (the hooks' own YAML reader) and T-09 (`llm.MODELS` rewritten by experiments).
+T-15: a scan for forwarding functions that fail the deletion test.

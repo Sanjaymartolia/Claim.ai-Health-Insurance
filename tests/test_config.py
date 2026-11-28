@@ -131,6 +131,7 @@ def test_only_the_config_module_decides_where_the_repository_is():
             '"CLAIMSENSE_CONFIG"',
             ".resolve().parents[",
             '"ClaimSense-Insurance"',
+            "yaml.safe_load(",
         ):
             if needle in text:
                 offenders.append(f"{path.relative_to(SRC)}: {needle}")
@@ -153,3 +154,10 @@ def test_one_place_names_the_model_endpoint_and_one_reads_the_key():
                     key_reads.append(rel)
     assert not url_files, url_files
     assert not key_reads, key_reads
+
+
+def test_every_role_uses_one_model_for_a_run_and_then_its_own():
+    before = dict(llm.MODELS)
+    with llm.every_role_uses("x/model"):
+        assert set(llm.MODELS.values()) == {"x/model"}
+    assert llm.MODELS == before

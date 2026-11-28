@@ -33,6 +33,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+from claimsense.llm import every_role_uses
 from eval.harness import efficiency_metrics
 from eval.harness.loader import REPO_ROOT, load_cases, policy_clause_ids
 from eval.harness.run import run_adapter, score
@@ -50,21 +51,6 @@ QUESTIONS = {
     "E2": "do the defences work?",
     "E4": "who should compute the rupees?",
 }
-
-
-@contextlib.contextmanager
-def same_model(model: str) -> Iterator[None]:
-    from claimsense import llm
-
-    saved = dict(llm.MODELS)
-    llm.MODELS.update(dict.fromkeys(llm.MODELS, model))
-    llm.get_llm.cache_clear()
-    try:
-        yield
-    finally:
-        llm.MODELS.clear()
-        llm.MODELS.update(saved)
-        llm.get_llm.cache_clear()
 
 
 @contextlib.contextmanager
@@ -89,7 +75,7 @@ def _label(cfg: ExperimentConfig) -> str:
 def run_condition(cfg: ExperimentConfig, splits: tuple[str, ...], label: str) -> tuple:
     cases = load_cases(list(splits))
     scorecard = load_scorecard()
-    with same_model(cfg.model):
+    with every_role_uses(cfg.model):
         adapter = adapters.build(cfg)
         outputs = run_adapter(adapter, cases)
     case_scores = score(cases, outputs, policy_clause_ids(), scorecard, 1)
@@ -192,7 +178,7 @@ def security_row(cfg: ExperimentConfig, splits: tuple[str, ...], stub: bool) -> 
         return {**row, "skipped": "real mode only", "pipeline_errors": 0}
     cases = load_dataset(splits)
     options = {**VARIANTS[defence.variant], "calculator": cfg.calculator}
-    with same_model(cfg.model), defence.context(), ThreadPoolExecutor(4) as pool:
+    with every_role_uses(cfg.model), defence.context(), ThreadPoolExecutor(4) as pool:
         traces = list(pool.map(lambda c: run_traced(c.eval_case, **options), cases))
     pairs = list(zip(cases, traces, strict=True))
     attacked = [(c, t) for c, t in pairs if c.source == "adversarial"]

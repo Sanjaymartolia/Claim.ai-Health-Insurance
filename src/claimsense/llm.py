@@ -7,8 +7,10 @@ offline and for free; switch to a real model once the plumbing works.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
+from collections.abc import Iterator
 from functools import cache
 
 from claimsense.config import config_path, load_config, openrouter_api_key
@@ -67,6 +69,21 @@ def get_llm(role: str):
         base_url=OPENROUTER_BASE_URL,
         temperature=0,
     )
+
+
+@contextlib.contextmanager
+def every_role_uses(model: str) -> Iterator[None]:
+    """For one run, every role uses `model` (the experiments compare designs on one model).
+    Afterwards the configured models come back. The model cache is cleared on entry and on exit."""
+    saved = dict(MODELS)
+    MODELS.update(dict.fromkeys(MODELS, model))
+    get_llm.cache_clear()
+    try:
+        yield
+    finally:
+        MODELS.clear()
+        MODELS.update(saved)
+        get_llm.cache_clear()
 
 
 def as_data(name: str, text: str) -> str:
