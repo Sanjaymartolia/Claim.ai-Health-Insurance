@@ -40,7 +40,10 @@ role (`ROLES`, including `reflector`) from the YAML; `CLAIMSENSE_MODEL_<ROLE>` o
 Since version 4 (28 Nov) the roles the code asks for, `ROLES` and the YAML are one set
 (`tests/test_config.py`), and an unknown role raises instead of getting the coverage model. A new
 model role means: call `get_llm("<role>")`, add it to `ROLES`, add it to `models:`.
-`claimsense.config.config_path()` finds the file from any working directory. Known drift still open:
+`claimsense.config.config_path()` finds the file from any working directory. Only `claimsense/config.py`
+decides where the repository is (`repo_root()`, `config_path()`, `load_config()`; ADR-0016): never
+read `CLAIMSENSE_REPO`/`CLAIMSENSE_CONFIG` or walk `Path(__file__).parents` elsewhere
+(`tests/test_config.py` fails on it). Known drift still open:
 the agent prompts are inline `SYSTEM` strings (`config/prompts/` holds only the judge's rubric,
 `judge.md`, since `models.yaml` version 3). Moving them is the Agents
 owner's call (REF-16 plans to replace the coverage prompt); do not move them without the owner.
@@ -82,6 +85,12 @@ which area a file belongs to.
 | `eval/` (`harness/`, `agent_suite/`, `monitoring/`, `observability/`, `deepeval_suite/`, `full.py`) | Eval & Red-Team | L13, L14, L15 |
 | `src/claimsense/api/`, `ui/`, `docker-compose.yml`, `.github/`, `monitoring/` | Deploy & Ops | L13 CI, L16 |
 | `data/`, `docs/` | Domain & Product (data), everyone (docs) | — |
+
+Packages are layered (`docs/architecture/ARCHITECTURE_MAP.md`): contracts/config → calc, retrieval,
+ingestion, memory → mcp_servers → guardrails, hooks → agents → graph → api, reflexion → ui. A
+package imports only its own layer or lower; `calc` imports only `contracts`; `ui` only `api`.
+`tests/architecture/test_layers.py` enforces it, and its `KNOWN` list of today's exceptions may only
+shrink (each names its task in `docs/architecture/TASK_POOL.md`).
 
 Stay inside the folder of the task you are working on. If a change needs a contract change, stop
 and say so instead of editing `contracts/` silently. Known open contract gap: the starter-pack
