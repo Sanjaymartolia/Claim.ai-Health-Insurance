@@ -44,7 +44,8 @@ LAYERS = {
 #: Packages whose dependencies are narrower than their layer allows.
 ONLY = {
     "contracts": set(),  # shared data types depend on nothing in the product
-    "calc": {"contracts"},  # the money layer (rule 1) depends only on the data types
+    # the money layer (rule 1) depends only on the shared data types and the clause catalogue
+    "calc": {"contracts", "clauses"},
     "ui": {"api", "contracts", "config"},  # a client of the case API only (ADR-0015)
 }
 
@@ -60,33 +61,39 @@ def _package(path: pathlib.Path) -> str:
 
 
 def _imports() -> list[tuple[str, str, str]]:
-    """(from package, to package, file:line) for every runtime import between packages."""
+    """(from package, to package, file:line) for every runtime import between packages.
+
+    Reads `import claimsense.x`, `from claimsense.x import y`, `from claimsense import x` (each
+    name is a package) and relative imports. Skips the body of `if TYPE_CHECKING:` (never runs)
+    and a module-level `def main()` (a composition root, ADR-0020).
+    """
     found = []
     for path in SRC.rglob("*.py"):
         src_pkg = _package(path)
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        type_only = {
-            id(child)
-            for node in ast.walk(tree)
-            if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.unparse(node.test)
-            for child in ast.walk(node)
-        }
-        entry_points = {  # composition roots: a CLI main() may import any layer
-            id(child)
-            for node in ast.walk(tree)
-            if isinstance(node, ast.FunctionDef) and node.name == "main"
-            for child in ast.walk(node)
-        }
+        skipped = set()
+        for node in tree.body:
+            if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.unparse(node.test):
+                skipped |= {id(child) for stmt in node.body for child in ast.walk(stmt)}
+            if isinstance(node, ast.FunctionDef) and node.name == "main":
+                skipped |= {id(child) for child in ast.walk(node)}
         for node in ast.walk(tree):
-            if id(node) in type_only or id(node) in entry_points:
+            if id(node) in skipped:
                 continue
             if isinstance(node, ast.Import):
                 modules = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                modules = [node.module]
-            elif isinstance(node, ast.ImportFrom) and node.level:
-                base = path.relative_to(SRC.parent).with_suffix("").parts[: -node.level]
-                modules = [".".join((*base, node.module) if node.module else base)]
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:
+                    base = path.relative_to(SRC.parent).with_suffix("").parts[: -node.level]
+                    module = ".".join((*base, node.module) if node.module else base)
+                else:
+                    module = node.module or ""
+                # `from claimsense import x`: each imported name is a package of its own
+                modules = (
+                    [f"claimsense.{alias.name}" for alias in node.names]
+                    if module == "claimsense"
+                    else [module]
+                )
             else:
                 continue
             for module in modules:
@@ -122,3 +129,27 @@ def test_no_new_import_runs_against_the_layers():
 def test_the_list_of_known_exceptions_only_shrinks():
     gone = set(KNOWN) - set(_violations())
     assert not gone, f"fixed: remove {sorted(gone)} from KNOWN and the task pool"
+
+
+def test_no_import_cycle_apart_from_the_known_exceptions():
+    """Every package cycle today runs through a KNOWN upward import (P-01, mcp_servers -> graph).
+    With those removed, the package graph must be acyclic, inside a layer as well as across."""
+    graph: dict[str, set[str]] = {}
+    for src_pkg, dst_pkg, _ in _imports():
+        if src_pkg in LAYERS and dst_pkg in LAYERS and (src_pkg, dst_pkg) not in KNOWN:
+            graph.setdefault(src_pkg, set()).add(dst_pkg)
+    state: dict[str, int] = {}  # 1 = on the current path, 2 = done
+
+    def cycle_from(node: str, path: list[str]) -> list[str] | None:
+        state[node] = 1
+        for nxt in sorted(graph.get(node, ())):
+            if state.get(nxt) == 1:
+                return [*path, node, nxt]
+            if nxt not in state and (found := cycle_from(nxt, [*path, node])):
+                return found
+        state[node] = 2
+        return None
+
+    for package in sorted(graph):
+        if package not in state and (found := cycle_from(package, [])):
+            raise AssertionError(f"import cycle: {' -> '.join(found)}")

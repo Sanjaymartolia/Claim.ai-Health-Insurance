@@ -66,3 +66,14 @@ Whether eval may still load the key from `.env` itself is pending (task pool P-0
 SQLite file holds claims, settlements and approvals, so the two must never disagree.
 `config.claims_db_path()` is now the only definition, with the same behaviour;
 `tests/test_config.py::test_one_function_says_where_the_claims_database_is` checks it.
+
+## Addendum 3, 28 November 2026: from the independent review
+
+- **The guard model.** Version 4 gave `guard` the configured Llama Guard model. Both guard prompts
+  ask for the word INJECTION or SAFE, and Llama Guard cannot answer that, so the opt-in LLM
+  injection check could never fire. Version 5 restores the model the check actually ran on
+  (`openai/gpt-4.1-mini`), and `tests/test_config.py::test_the_guard_model_can_answer_the_guard_prompt`
+  guards it. A dedicated guard model needs its own prompt and parser (task pool P-08).
+- **Settings are read once per process.** `load_config` caches per path, so the approval threshold
+  (like the budgets) is read once; an edit to `models.yaml` takes effect after a restart.
+- **`llm.every_role_uses`** pins every role for an experiment run, the judge and guard included.

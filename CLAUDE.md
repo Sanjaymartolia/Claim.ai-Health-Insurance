@@ -88,7 +88,8 @@ which area a file belongs to.
 
 Packages are layered (`docs/architecture/ARCHITECTURE_MAP.md`): contracts/config/clauses/llm → calc, retrieval,
 ingestion, memory → mcp_servers → guardrails, hooks → agents → graph → api, reflexion → ui. A
-package imports only its own layer or lower; `calc` imports only `contracts`; `ui` only `api`.
+package imports only its own layer or lower; `calc` imports only `contracts` and `clauses`; `ui` only
+`api`, `contracts` and `config`. Import cycles are refused too.
 Imports inside a CLI `main()` are exempt (a composition root; ADR-0020).
 `tests/architecture/test_layers.py` enforces it, and its `KNOWN` list of today's exceptions may only
 shrink (each names its task in `docs/architecture/TASK_POOL.md`).
@@ -217,7 +218,7 @@ pytest eval/experiments/tests
   only in the field their `varies` names (E1 `architecture`, E2 `defence`, E4 `arithmetic`).
   E2 is measured like `eval/security/scoreboard.py`; E4's `LlmArithmetic` replaces the team
   adapter's `real_calculate` and logs its rupee error against the calculator. Configs name a `model_role` from
-  `config/models.yaml`; `run.py` sets every role in `agents.llm.MODELS` to it for the run.
+  `config/models.yaml`; `run.py` sets every role in `llm.MODELS` to it for the run.
 - C0/C1 adapters subclass `ClaimSenseAdapter` and are scored by the unchanged harness. A C1 pick
   counts only if it is a line-level clause the run retrieved; its final calculator run is logged
   as an action, or the `money_from_model` gate fires.

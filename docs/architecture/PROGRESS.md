@@ -101,6 +101,20 @@ subprocesses and the CLIs all run the worktree code. Nothing is downloaded.
   `claims_db` and `approvals` (synchronised only by a docstring). Now `config.claims_db_path()`;
   test written first and seen failing. ADR-0016 addendum 2.
 
-## Convergence
+## Independent review of rounds 1–12 (28 Nov)
 
-The task pool has no open item that can be done without a decision; P-01 to P-07 need the owner.
+A separate reviewer read the 12 commits, imported 39 moved modules in fresh interpreters, re-ran
+the affected tests and checked callers, pins and checkpoint types. No blocker. Findings:
+
+| Finding | Severity | Action (round 13) |
+|---|---|---|
+| The layer scanner ignored `from claimsense import x` and relative imports, so `calc` → `clauses` was not seen | should-fix | Scanner fixed; the rule says `calc` imports `contracts` and `clauses` |
+| `guard` got Llama Guard, which cannot answer the INJECTION/SAFE prompt: the opt-in check could never fire | should-fix | `models.yaml` v5 restores the model the check ran on; test; P-08 |
+| No check for import cycles inside a layer | gap | Cycle test: acyclic once the known exception is removed |
+| `Path(__file__).parent.parent` passed the path rule | gap | Rule tightened; probe caught |
+| An orphan comment in `calc`; stale paths in CLAUDE.md, the threat model, the model card, the rubric report, a README, ADR-0017 and the map | nit | Fixed (dated evidence kept) |
+| Threshold read once per process; `every_role_uses` also pins judge and guard | note | Recorded in ADR-0016 addendum 3 |
+
+## Round 13: the review's findings (28 Nov)
+
+See the table above.

@@ -219,7 +219,6 @@ def adjudicate(
     sub_limits_used: dict[str, Decimal] | None = None,
 ) -> Worksheet:
     """Calculate a reconciled worksheet using ADR-0009 ordering and ratios."""
-    # Local import avoids services <-> adjudication module import cycle.
 
     rules = rules or PolicyRules()
     _validate_claim(claim)

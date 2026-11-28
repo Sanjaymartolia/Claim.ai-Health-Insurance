@@ -3,6 +3,7 @@
 import ast
 import os
 import pathlib
+import re
 
 import pytest
 import yaml
@@ -135,6 +136,9 @@ def test_only_the_config_module_decides_where_the_repository_is():
         ):
             if needle in text:
                 offenders.append(f"{path.relative_to(SRC)}: {needle}")
+        # any walk up from this file, however written: Path(__file__).parent.parent, .parents[2]
+        if re.search(r"__file__\)?(?:\.resolve\(\))?\.parents?\b", text):
+            offenders.append(f"{path.relative_to(SRC)}: __file__ ... .parent")
     assert not offenders, offenders
 
 
@@ -176,3 +180,10 @@ def test_one_function_says_where_the_claims_database_is(monkeypatch):
         if '"claimsense_claims.db"' in path.read_text(encoding="utf-8")
     ]
     assert copies == ["config.py"], copies
+
+
+def test_the_guard_model_can_answer_the_guard_prompt():
+    """Both guard prompts ask for the word INJECTION or SAFE and parse for it. Llama Guard answers
+    "safe"/"unsafe Sn" instead, so with it the opt-in LLM injection check could never fire
+    (models.yaml version 5). A dedicated guard model needs its own prompt and parser (P-08)."""
+    assert "llama-guard" not in llm.MODELS["guard"].lower()

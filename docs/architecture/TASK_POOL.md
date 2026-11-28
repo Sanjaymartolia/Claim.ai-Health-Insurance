@@ -21,6 +21,7 @@ code changes; independent work continues meanwhile.
 | T-15 | Forwarding functions: 6 found; `guardrails.wrap_as_data` (no caller) and the `DATA_RULE` re-export deleted; 5 kept (claims-db tool functions are the pinned tool definitions; the tracing exporter's `force_flush` implements an interface) | 10 |
 | T-13 | Two ADRs numbered 0005: cross-reference notes; a test stops any new reuse (renumbering would break a dozen citations) | 11 |
 | T-16 | One definition of the claims database path (`config.claims_db_path`), was two (ADR-0016 addendum 2) | 12 |
+| T-17 | Independent review of rounds 1–12: layer scanner reads `from claimsense import x` and relative imports; cycle test; guard model restored; `__file__` path rule tightened; stale references fixed | 13 |
 
 ## Next
 
@@ -38,3 +39,4 @@ code changes; independent work continues meanwhile.
 | P-05 | Any change in `contracts/` | Needs a reviewed contracts PR |
 | P-06 | Hand-worked rounding cases for `calc/` (CI-H1) | The human writes `calc/` cases first |
 | P-07 | `eval/harness/llm_judge_metrics.py` loads the key from `.env` itself (`load_key_from_dotenv`) | CLAUDE.md rule 4 says keys come from environment variables only; removing it changes how the paid judge is run |
+| P-08 | A dedicated guard model (Llama Guard or Prompt Guard) for the opt-in LLM injection check | It needs its own prompt and output parser, and a measurement; version 5 keeps the model the check ran on |

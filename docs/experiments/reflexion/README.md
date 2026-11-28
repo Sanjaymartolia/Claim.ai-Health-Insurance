@@ -36,7 +36,7 @@ words and how it differs from the adjudicator approval in the graph.
 | `src/claimsense/reflexion/reporting.py` | Markdown/JSON rendering shared by both scripts |
 | `scripts/run_reflexion_experiment.py` | Day 4: `baseline`, `experiment`, `status`. Writes `baseline.md/json`, `report.md/json`, `playbook.json` into `--out`. |
 | `scripts/run_reflexion_heldout.py` | Day 5, for the Evaluation owner: before/after on the held-out set with the frozen playbook, 3 repeats, spread. Refuses anything inside the repo. |
-| `src/claimsense/reflexion/dspy_coverage.py` | L12 §6-7 on ClaimSense: the `ChooseClauses` DSPy signature (the shipped coverage prompt as its instruction), `render_inputs` (the same facts as `CoverageAgent._ask_model`), `coverage_examples`, the clause-accuracy metric with GEPA feedback (`make_metric`), `program_chooser` (plugs a compiled program into the agent), offline `StubLM` / `OracleStubLM`, `configure_dspy` (models from `agents.llm.MODELS`) |
+| `src/claimsense/reflexion/dspy_coverage.py` | L12 §6-7 on ClaimSense: the `ChooseClauses` DSPy signature (the shipped coverage prompt as its instruction), `render_inputs` (the same facts as `CoverageAgent._ask_model`), `coverage_examples`, the clause-accuracy metric with GEPA feedback (`make_metric`), `program_chooser` (plugs a compiled program into the agent), offline `StubLM` / `OracleStubLM`, `configure_dspy` (models from `llm.MODELS`) |
 | `src/claimsense/reflexion/optimizers.py` | the comparison: `split_cases` (admissible dev claims, alternating train/test), `compile_bootstrap`, `compile_gepa`, `measure` (clause accuracy + the pipeline's settlement error / edit rate per row), `choose_winner`, `comparison_md`, `plot`, `save_program` / `load_program` |
 | `scripts/run_reflexion_dspy.py` | runs the eight rows of the notebook's §9 table on the dev claims and writes `report.md`, `results.json`, `plot.png`, `programs/*.json` into `--out` |
 | `tests/orchestration/test_dspy_coverage.py` | 13 tests, offline: examples leak nothing, metric and reachable lines, stub LM == stub analyst through the pipeline, oracle coach bootstraps demos, program save/load, GEPA runs offline, the `chooser` seam is validated, winner rule, the script end to end (skipped when `dspy` is not installed) |
@@ -93,7 +93,7 @@ export CLAIMSENSE_MODEL_REFLECTOR="openai/gpt-4.1-mini"
 ```
 
 Other model ids can be overridden the same way (`CLAIMSENSE_MODEL_COVERAGE`, `_CRITIC`,
-`_FRAUD`, `_EXTRACTION`, `_SETTLEMENT`); the defaults are in `src/claimsense/agents/llm.py`.
+`_EXTRACTION`, `_SETTLEMENT`); the defaults are in `src/claimsense/llm.py`.
 
 **Step 3: baseline.** Pick a new output folder; a folder with a frozen playbook is refused.
 

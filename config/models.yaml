@@ -14,7 +14,13 @@
 # coverage model in silence. They now get the models below (both opt-in paths: the grounding
 # judge is off in settlement, the guard model needs CLAIMSENSE_GUARD_LLM=1). `supervisor` and
 # `fraud` were removed: no code asks for them (the supervisor and the fraud screen are code).
-version: 4
+#
+# version 5 (28 Nov 2026): `guard` back to the model the guard check actually ran on until v4
+# (through the silent fallback). Both guard prompts ask for the word INJECTION or SAFE and parse
+# for it; Llama Guard answers "safe"/"unsafe Sn" and has no prompt-injection category, so with it
+# the opt-in LLM injection check could never fire (independent review of v4). Choosing a dedicated
+# guard model needs its own prompt and parser: task pool P-08.
+version: 5
 
 models:
   extraction: openai/gpt-4.1-mini
@@ -23,7 +29,7 @@ models:
   settlement: openai/gpt-4.1-mini
   reflector: openai/gpt-4.1               # Reflexion lessons only, never in the claim path
   judge: google/gemini-3.1-flash-lite     # different family from the agents
-  guard: meta-llama/llama-guard-4-12b
+  guard: openai/gpt-4.1-mini              # must answer INJECTION or SAFE (see version 5)
 
 embeddings: BAAI/bge-small-en-v1.5
 reranker: cross-encoder/ms-marco-MiniLM-L-6-v2

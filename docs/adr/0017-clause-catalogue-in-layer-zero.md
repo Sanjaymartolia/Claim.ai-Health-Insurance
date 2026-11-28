@@ -24,6 +24,7 @@ and `agents/clauses.py` is deleted without a compatibility alias.
 
 ## Consequences
 
-- `calc` → `agents` remains only for the lazy `in_bill_duplicates` import (task T-10).
+- `calc` → `agents` remained only for the lazy `in_bill_duplicates` import (task T-10); that moved too
+  (ADR-0018), so `calc` now imports only `contracts` and `clauses`.
 - No stored data changes: clause ids are strings, and no checkpoint stores this module's path.
 - Historical records (ADRs, contribution logs) keep the old path: they describe their date.
