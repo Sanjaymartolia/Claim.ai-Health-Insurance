@@ -57,7 +57,9 @@ The OpenRouter endpoint was written in three files (`llm.py`, `reflexion/dspy_co
 the only place that names the endpoint, and `config.openrouter_api_key()` the only product code
 that reads the key's value (it names the missing setting in its error).
 `tests/test_config.py::test_one_place_names_the_model_endpoint_and_one_reads_the_key` checks both.
-Whether eval may still load the key from `.env` itself is pending (task pool P-07).
+Whether eval may still load the key from `.env` itself was pending (task pool P-07). Decided on
+29 November 2026: no. The three judges call `config.openrouter_api_key()`, `load_key_from_dotenv`
+is deleted, and `eval/tests/test_judge.py` refuses a `.env` reader in `eval/`.
 
 ## Addendum 2, 28 November 2026: the claims database file
 

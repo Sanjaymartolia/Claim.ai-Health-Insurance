@@ -34,7 +34,8 @@ freely, but no edits by default.
 Python 3.11+ · Pydantic v2 · LangGraph (+ SQLite checkpointer, store) · FastMCP + langchain-mcp-adapters
 · Chroma + rank-bm25 + cross-encoder reranker · FastAPI (streaming) · OpenRouter · pytest · ruff
 · Langfuse/LangSmith · Prometheus + Grafana · Docker Compose · GitHub Actions.
-Prompts and model IDs live only in `config/models.yaml` — never hard-code a model ID.
+Model IDs live only in `config/models.yaml` and agent prompts in `config/prompts/` — never
+hard-code a model ID or write a prompt inline.
 Model IDs: since `models.yaml` version 2 (13 Nov 2026) `llm.py::MODELS` reads every agent
 role (`ROLES`, including `reflector`) from the YAML; `CLAIMSENSE_MODEL_<ROLE>` overrides one role.
 Since version 4 (28 Nov) the roles the code asks for, `ROLES` and the YAML are one set
@@ -97,8 +98,8 @@ Imports inside a CLI `main()` are exempt (a composition root; ADR-0020).
 shrink (each names its task in `docs/architecture/TASK_POOL.md`).
 
 Stay inside the folder of the task you are working on. If a change needs a contract change, stop
-and say so instead of editing `contracts/` silently. Known open contract gap: the starter-pack
-claim JSON does not match `contracts.claim.Claim` (ADR-0002).
+and say so instead of editing `contracts/` silently. The starter-pack claim JSON does not match
+`contracts.claim.Claim`; `reflexion/cases.py` is the one converter (ADR-0002, accepted 29 Nov).
 
 ## Data and eval sets
 | Path | What | Rule |

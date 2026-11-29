@@ -43,8 +43,8 @@ imports alone.
 | Repository root | 7: five dead `_ensure_claimsense_on_path` bootstraps, the seeder, tariff's parent walk, three `REPO_ROOT` constants, the pins lookup | Round 2: `config.repo_root()` only |
 | Config file path with `CLAIMSENSE_REPO` override | `config.config_path()`, `hooks._config_path()`, `approvals.senior_threshold_inr()` | Round 2: `config.config_path()` only |
 | Config file reading | `config.load_config()`, `approvals` own YAML read, `hooks._budgets_config` | Round 2: approvals uses `load_config`; hooks keeps its tolerant budget reader (task T-08) |
-| Rupee calculation | `calc/adjudication.py` and the eval dev reference calculator | Open (task T-04) |
-| Starter-pack claim mapping | `api/demo.py` and `reflexion/cases.py` | Open (task T-05, ADR-0002) |
+| Rupee calculation | `calc/adjudication.py` and the dev reference calculator | Kept: stub and eval reference only (P-02, 29 Nov) |
+| Starter-pack claim mapping | `reflexion/cases.py` and the eval adapter's copy | Done: one converter, the copy deleted (P-03, ADR-0002) |
 | Injection cue patterns | `agents/extraction.py` `INJECTION_PATTERNS`, `guardrails/guardrails.py`, `guardrails/input_guardrails.py` | To examine (task T-06) |
 
 ## 4. State ownership
@@ -65,9 +65,9 @@ Each area of the governance brief, what was checked, what was found, and its sta
 | Area | Checked | Found | Status |
 |---|---|---|---|
 | UI components and design system | `ui/` modules, `.streamlit/config.toml`, inline styling, formatters | One theme file; one money formatter (`views.inr`); one colour rule (flag badges); screens built in `views.py`, tested without Streamlit; UI imports only `api` (layer test) | In order |
-| Business logic and domain model | Money, clause ids, duplicate rules, records | Rupee rounding defined twice (`calc.to_rupees`, `agents.services.rupees`); clause catalogue, records and the DEC-04 rule moved to their owners (rounds 4–5); the eval reference calculator is a second calculator (P-02) | Done, round 15; P-02 pending |
-| API interfaces and data contracts | `api/schemas.py`, `contracts/` | The decision `Literal["approve","edit","reject"]` restates `contracts.ApprovalDecision`; starter-pack mapping twice (P-03) | Done, round 15; P-03 pending |
-| State management and data flow | Graph state, checkpoint types, module state | `ReviewDecision`/`Status` stored in checkpoints but imported by `approvals` (P-01); `llm.MODELS` mutation now owned by `llm` (round 9) | P-01 pending |
+| Business logic and domain model | Money, clause ids, duplicate rules, records | Rupee rounding defined twice (`calc.to_rupees`, `agents.services.rupees`); clause catalogue, records and the DEC-04 rule moved to their owners (rounds 4–5); the eval reference calculator is a second calculator (P-02) | Done, round 15; P-02 kept (29 Nov) |
+| API interfaces and data contracts | `api/schemas.py`, `contracts/` | The decision `Literal["approve","edit","reject"]` restates `contracts.ApprovalDecision`; starter-pack mapping twice (P-03) | Done, round 15; P-03 done (29 Nov) |
+| State management and data flow | Graph state, checkpoint types, module state | `ReviewDecision`/`Status` stored in checkpoints but imported by `approvals` (P-01); `llm.MODELS` mutation now owned by `llm` (round 9) | P-01 kept: the one known layer exception (29 Nov) |
 | Data access and caching | SQLite connections, caches, singletons | 3 connections (checkpointer, claims DB, approval store sharing the claims DB connection); 4 caches, each owned and keyed by path or role; 3 lazy singletons; the claims DB path was defined twice | Round 12 (path); rest in order |
 | Configuration and environment variables | Every `CLAIMSENSE_*` read, YAML reads, paths | Repository root ×7, config path ×3, model roles, endpoint ×3, key ×3, YAML parsing ×3 | Rounds 1, 2, 8, 9, 12 |
 | Error handling and retry | Exception classes, broad excepts, retry paths | `ToolError` defined 4× (one per MCP server); `OutputGuardViolation` defined 2× (one dead with its only raiser `assert_letter_ok`); broad excepts are the guardrails' documented fail-safes; retry is the case API's `stopped` + `/retry` route | Done, round 14 |

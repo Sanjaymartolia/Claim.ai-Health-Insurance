@@ -73,7 +73,7 @@ details.
 
 ## For policy-kb (T16)
 - `SearchHit` isn't `contracts.RetrievedPassage` yet. That contract requires `effective_date` and
-  has no `chunk_id` or page numbers, so it needs a two-role contract PR first.
+  has no `chunk_id` or page numbers, so it needs a contract PR first (ADR-0021).
 - Show the agent `context_text`, or terse list items lose their waiting period. This holds for
   `get_clause` too: the critic checks a deduction against that text.
 - Pass the bill line's `category` through to `search`. Measured on the draft labels

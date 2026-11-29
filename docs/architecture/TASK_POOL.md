@@ -31,15 +31,17 @@ code changes; independent work continues meanwhile.
 | ID | Task | Value | Risk | Notes |
 |---|---|---|---|---|
 
-## Pending confirmation
+## Owner decisions (29 November 2026)
 
-| ID | Item | Why it needs you |
-|---|---|---|
-| P-01 | `approvals` imports `ReviewDecision`/`Status` from `graph.state` | Moving them changes the module path stored in checkpoints: saved cases would no longer load. A breaking migration |
-| P-02 | T-04: the eval dev reference calculator is a second rupee implementation | Deleting it changes how `eval.full` scores; the agent-suite composite is pinned in reports |
-| P-03 | T-05 / ADR-0002: two starter-pack claim mappings | A contracts decision (ADR-0002 is still "proposed") |
-| P-04 | Agent prompts inline in code (CLAUDE.md known drift, REF-16) | The owner's call per CLAUDE.md |
-| P-05 | Any change in `contracts/` | Needs a reviewed contracts PR |
-| P-06 | Hand-worked rounding cases for `calc/` (CI-H1) | The human writes `calc/` cases first |
-| P-07 | `eval/harness/llm_judge_metrics.py` loads the key from `.env` itself (`load_key_from_dotenv`) | CLAUDE.md rule 4 says keys come from environment variables only; removing it changes how the paid judge is run |
-| P-08 | A dedicated guard model (Llama Guard or Prompt Guard) for the opt-in LLM injection check | It needs its own prompt and output parser, and a measurement; version 5 keeps the model the check ran on |
+The owner asked for every pending item to be done in the recommended way.
+
+| ID | Item | Decision | Result |
+|---|---|---|---|
+| P-01 | `approvals` imports `ReviewDecision`/`Status` from `graph.state` | **Keep** as the one known layer exception | Moving them changes the module path stored in checkpoints, so saved cases would no longer load. Gain too small for a breaking migration. The layer test still allows only this one |
+| P-02 | T-04: the dev reference calculator (`agents.services.reference_calculate`) | **Keep** as the stub-mode and eval reference | Only stub services and eval adapters use it. The case API (`api/runner.py`) and the CI eval gate use `calc.real_calculate`. It has its own hand-worked tests (`tests/orchestration/test_reference_calculator.py`). Deleting it would move the pinned suite composites |
+| P-03 | T-05 / ADR-0002: two starter-pack claim mappings | **Done**: one converter | ADR-0002 accepted (addendum). The eval adapter uses `reflexion.cases`, and its copy was deleted. Same output for all 52 claims (104 packets). Red-team claims are now validated against `Claim` |
+| P-04 | Agent prompts inline in code | **Done**: `config/prompts/<role>.md` | Five prompts moved word for word (each compared with the old string). `llm.prompt()`; `models.yaml` version 6; a guard test refuses inline prompts |
+| P-05 | Any change in `contracts/` | **Done**: new rule | ADR-0021: its own PR, an ADR with the stored-data effect, green CI, a one-day wait. CLAUDE.md and the PR template follow it |
+| P-06 | Hand-worked rounding cases for `calc/` (CI-H1) | **Done**: 7 hand-worked cases | The owner worked out the answers by hand (`P-06_ROUNDING_CASES.md`); all 7 agree with the calculator (`tests/calc/test_adjudication.py::test_p06_*`). Banker's rounding would fail cases 2 and 4. New open question: the prospectus exempts diagnostics, implants and consumables from the proportional cut, the policy wording only medicines (needs an ADR amending ADR-0006) |
+| P-07 | The judges load the key from `.env` (`load_key_from_dotenv`) | **Done**: environment only | Loader deleted; the three judges use `config.openrouter_api_key()`; a guard test refuses a `.env` reader in `eval/` |
+| P-08 | A dedicated guard model for the opt-in LLM injection check | **Keep** `gpt-4.1-mini` | The check is off by default and works with the current model. A dedicated model needs its own prompt, parser and a measurement; reopen only with that work |

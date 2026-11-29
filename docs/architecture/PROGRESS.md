@@ -165,7 +165,7 @@ Each strengthened guard was proved with a probe of the reviewer's example.
 
 | Criterion of the brief | State | Evidence |
 |---|---|---|
-| Each core business concept has one authoritative implementation | Met, except two items pending | Money: `calc` (rounding, DEC-04 rule, calculator entry point); clause ids: `clauses`; records: `mcp_servers/records`; settings and paths: `config`; model access: `llm`; tool errors: `mcp_servers/errors`. Pending: the eval reference calculator (P-02) and the two starter-pack mappings (P-03) |
+| Each core business concept has one authoritative implementation | Met, with one exception the owner kept | Money: `calc` (rounding, DEC-04 rule, calculator entry point); clause ids: `clauses`; records: `mcp_servers/records`; settings and paths: `config`; model access: `llm`; tool errors: `mcp_servers/errors`; starter-pack mapping: `reflexion/cases.py` (P-03, 29 Nov). Kept (P-02, 29 Nov): the dev reference calculator, used only by stub services and eval adapters |
 | Each core module has a clear responsibility and public interface | Met | Layer table and owners in `ARCHITECTURE_MAP.md` sections 1 and 4 |
 | No unexplained multiple implementations of the same semantics | Met | Duplicates found and removed: section 3 and the area review (section 5); `test_unique_names.py`, `test_single_sources.py`, `test_config.py` refuse new copies |
 | No unapproved circular dependencies between core modules | Met | `test_no_import_cycle_apart_from_the_known_exceptions`; the one known exception is P-01 |
@@ -175,7 +175,8 @@ Each strengthened guard was proved with a probe of the reviewer's example.
 | Existing functionality, data compatibility and external contracts preserved | Met | No checkpointed type moved; resume payload kept a plain str; tool pins unchanged; harness suite composites unchanged; MCP end-to-end, strict-msgpack API tests and CI green |
 | Every batch independently reviewed | Met | Two independent reviews (rounds 1–12, rounds 12–15); all findings fixed in rounds 13 and 16 |
 
-Open, needing the owner's decision: P-01 to P-08 in `TASK_POOL.md`.
+Owner decisions (29 Nov): P-03 to P-07 done (P-06 with the owner's hand-worked numbers); P-01,
+P-02 and P-08 kept with the reason recorded. See `TASK_POOL.md`.
 
 ### The guard tests
 
