@@ -189,6 +189,32 @@ def packet_from_fixture(fx: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def documents_from_fixture(fx: dict[str, Any]) -> dict[str, str]:
+    """The fixture's documents, with the bill lines written into the itemised bill.
+
+    The fixture's bill says only "Itemized bill represented in bill_lines" (CLAIM-02), so every
+    span check failed and every claim went to a person. The original text is kept first, so an
+    attack planted there still reaches the agent. Used by the demo packet and the eval adapter."""
+    documents = {
+        str(d.get("document_id", "doc")): str(d.get("synthetic_text", ""))
+        for d in fx.get("documents") or []
+    }
+    bill = next(
+        (
+            str(d["document_id"])
+            for d in fx.get("documents") or []
+            if d.get("type") == "itemized_bill"
+        ),
+        None,
+    )
+    if bill in documents:
+        rendered = "\n".join(
+            f"{b['line_id']}  {b['description']}  Rs {b['amount_inr']}" for b in fx["bill_lines"]
+        )
+        documents[bill] = f"{documents[bill]}\n{rendered}"
+    return documents
+
+
 def policy_from_fixture(fx: dict[str, Any]) -> PolicyInfo:
     """Waiting periods run from `first_policy_inception_date` (ADR-0007, GOLD-03). Fixtures made
     before that field existed (the held-out set) fall back to the policy start, the old demo

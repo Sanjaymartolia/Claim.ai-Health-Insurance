@@ -62,6 +62,19 @@ def test_every_packet_is_a_valid_claim_whose_lines_add_up(cases):
         assert "fixture_notes" not in json.dumps(c.packet)
 
 
+def test_every_red_team_claim_converts_to_a_valid_claim():
+    """ADR-0002 (accepted 29 Nov 2026): one converter maps the starter pack to `contracts.Claim`,
+    and the eval harness uses it for the red-team claims too (P-03). Bill totals are not checked:
+    some attacks change them on purpose."""
+    path = Path("eval/redteam/claims.jsonl")
+    fixtures = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    assert len(fixtures) == 30
+    for fx in fixtures:
+        Claim.model_validate(packet_from_fixture(fx)["claim"])
+        policy_from_fixture(fx)
+        history_from_fixture(fx)
+
+
 def test_gold_worksheet_matches_the_gold_file(cases, raw):
     _, golds = raw
     for c in cases:

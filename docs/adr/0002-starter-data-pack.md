@@ -1,6 +1,6 @@
 # ADR-0002: Where the synthetic starter data pack lives
 
-**Status:** proposed
+**Status:** accepted (29 November 2026; see the addendum)
 **Owner / layers:** Domain & Product (data) with Knowledge & Memory (ingestion), Eval & Red-Team — L4–L5, L13, L15
 **Date:** 2026-10-28
 
@@ -47,6 +47,23 @@ by `CLAUDE.md`), and `.DS_Store` files. `pypdf` joins the `dev` extra so CI can 
 - `co_pay_rate` is a JSON float (`0.05`); parse with `Decimal(str(x))` in `calc/`.
 - Knowledge-base clause records do not yet match `contracts.policy.Clause` either (`record_id` /
   `source_text` vs `clause_id` / `text`, no `effective_date`). That is a retrieval-side mapping.
+
+## Addendum (29 November 2026): the contract gap is closed with one converter
+
+Decision on the "contract gap" above: the contract does **not** change. One converter maps the
+starter pack to the contracts: `reflexion/cases.py` (`packet_from_fixture`, `policy_from_fixture`,
+`history_from_fixture`, `documents_from_fixture`, `CATEGORY_MAP`).
+
+- The case API's demo packets and the eval harness's `claimsense` adapter both use it. The
+  adapter's own copy (its `_packet`, `_policy`, `_history`, `CATEGORY_MAP` and room rule) was
+  deleted. Before the deletion, the old and new adapter output was the same for all 52 dev and
+  red-team claims, with and without documents (104 packets, policies and histories).
+- `tests/orchestration/test_cases.py` validates every dev claim and every red-team claim
+  against `contracts.Claim` through this converter. That closes "nothing validates these claims
+  against `Claim`".
+- Not changed: the invented source spans (CLAIM-02: `start: 0`, `end: len(description)`), and the
+  harness's own load types in `eval/harness/models.py`.
+- Task pool P-03. No `contracts/` file changed, so ADR-0021 does not apply.
 
 ## Links
 `data/README.md`, `src/claimsense/ingestion/README.md`, `eval/README.md`.

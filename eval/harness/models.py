@@ -2,14 +2,12 @@
 
 Why these types and not `src/claimsense/contracts/`:
 ADR-0002 records that the starter-pack claim JSON does not validate against `contracts.claim.Claim`
-(21 errors on CLM-0004). `src/claimsense/reflexion/cases.py` owns the one adapter that bridges the
-two, and it currently raises on CLM-0018 because the GOLD-01 relabel added a reason code its table
-does not know. A harness that imported either would not run today.
+(21 errors on CLM-0004). `src/claimsense/reflexion/cases.py` owns the one converter that bridges
+the two (ADR-0002, accepted 29 Nov 2026).
 
-So the harness reads the fixtures with its own models and stays decoupled. The cost is a second
-mapping; the benefit is that evaluation never breaks because a product contract moved. When
-ADR-0002 closes, `AgentOutput` is the only type an adapter has to produce, so one adapter change
-switches the harness onto contract types.
+The harness reads the fixtures with these models, so loading, scoring and the gates never depend
+on a product contract. Only the `claimsense` adapter converts a `ClaimRecord` to the product's
+packet, and it does so with that one converter (P-03; it kept a copy until 29 Nov 2026).
 
 Money: the fixtures store whole rupees as integers (`*_inr`). The harness compares integers and
 never does money arithmetic of its own, so `Decimal` is not needed here. GOLD-08 (gold is whole
