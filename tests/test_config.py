@@ -185,6 +185,52 @@ def test_one_function_says_where_the_claims_database_is(monkeypatch):
     assert copies == ["config.py"], copies
 
 
+AGENT_PROMPTS = ("extraction", "coverage", "critic", "settlement", "reflector")
+
+
+def _inline_prompts(tree: ast.AST) -> list[int]:
+    """Lines with a ("system", <text>) message or a SYSTEM / PROMPT = <text> assignment."""
+    text = (ast.Constant, ast.JoinedStr)
+    found = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Tuple)
+            and len(node.elts) == 2
+            and isinstance(node.elts[0], ast.Constant)
+            and node.elts[0].value == "system"
+            and isinstance(node.elts[1], text)
+        ):
+            found.append(node.lineno)
+        if (
+            isinstance(node, ast.Assign)
+            and any(getattr(t, "id", None) in {"SYSTEM", "PROMPT"} for t in node.targets)
+            and isinstance(node.value, text)
+        ):
+            found.append(node.lineno)
+    return found
+
+
+def test_agent_prompts_live_in_config_prompts():
+    """P-04: the agents' prompts were inline strings; now each is config/prompts/<role>.md, read
+    by `llm.prompt`. The guard's prompt stays with the guard until a guard model is chosen
+    (P-08)."""
+    folder = config.repo_root() / config.load_config()["prompts_dir"]
+    assert all((folder / f"{name}.md").is_file() for name in AGENT_PROMPTS)
+    inline = [
+        f"{path.relative_to(SRC).as_posix()}:{line}"
+        for path in SRC.rglob("*.py")
+        for line in _inline_prompts(ast.parse(path.read_text(encoding="utf-8")))
+    ]
+    assert not inline, inline
+
+
+def test_a_prompt_file_gets_the_data_rule_and_keeps_its_other_fields():
+    coverage = llm.prompt("coverage")
+    assert llm.DATA_RULE in coverage and "{DATA_RULE}" not in coverage
+    assert not coverage.endswith("\n")
+    assert "{clause_text}" in llm.prompt("reflector")  # filled later by reflect()
+
+
 def test_the_guard_model_can_answer_the_guard_prompt():
     """Both guard prompts ask for the word INJECTION or SAFE and parse for it. Llama Guard answers
     "safe"/"unsafe Sn" instead, so with it the opt-in LLM injection check could never fire

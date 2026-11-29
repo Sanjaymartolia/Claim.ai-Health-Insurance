@@ -9,9 +9,11 @@ from __future__ import annotations
 
 from claimsense.contracts import AgentName, ApprovalToken, Claim, Worksheet
 from claimsense.hooks.permissions import ToolBelt
-from claimsense.llm import get_llm
+from claimsense.llm import get_llm, prompt
 
 from .services import Services
+
+SYSTEM = prompt("settlement")  # config/prompts/settlement.md
 
 
 class OutputGuardError(ValueError):
@@ -105,12 +107,7 @@ class SettlementAgent:
         out = (
             self.llm.invoke(
                 [
-                    (
-                        "system",
-                        "Rewrite each numbered deduction reason as one short sentence a "
-                        "patient can understand. Do not mention or change any amount. "
-                        "Return one line per item.",
-                    ),
+                    ("system", SYSTEM),
                     ("human", prompt),
                 ]
             )

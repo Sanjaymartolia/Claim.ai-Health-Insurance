@@ -10,19 +10,11 @@ from claimsense.contracts import AgentName, Claim
 from claimsense.guardrails.guardrails import classify_injection_llm, verify_spans
 from claimsense.guardrails.input_guardrails import classify_injection_fast
 from claimsense.hooks.permissions import ToolBelt
-from claimsense.llm import DATA_RULE, as_data, get_llm
+from claimsense.llm import as_data, get_llm, prompt
 
 from .services import Services
 
-SYSTEM = f"""You extract hospital-claim packets into the Claim schema.
-{DATA_RULE}
-Rules:
-- One BillLine per itemised bill row. Copy the amount exactly; never add or round.
-- source.document is the document name; source.start/end are character offsets of the row in that
-  document; source.text is the exact substring.
-- bill_total is the total printed on the bill, even if it does not equal the sum of the lines.
-- patient_pseudonym: copy the patient identifier exactly as written.
-- category: pick the closest LineCategory. Use 'consumables' for gloves, masks, syringes, kits."""
+SYSTEM = prompt("extraction")  # config/prompts/extraction.md
 
 
 def detect_injections(documents: dict[str, str], claim: Claim | None = None) -> list[str]:

@@ -20,7 +20,11 @@
 # for it; Llama Guard answers "safe"/"unsafe Sn" and has no prompt-injection category, so with it
 # the opt-in LLM injection check could never fire (independent review of v4). Choosing a dedicated
 # guard model needs its own prompt and parser: task pool P-08.
-version: 5
+#
+# version 6 (29 Nov 2026): the agents' prompts moved, word for word, from inline strings into
+# prompts_dir (extraction, coverage, critic, settlement, reflector .md; read by llm.prompt, P-04).
+# The text the models get is unchanged (each was compared with the old string). No model changes.
+version: 6
 
 models:
   extraction: openai/gpt-4.1-mini

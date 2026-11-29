@@ -43,10 +43,12 @@ model role means: call `get_llm("<role>")`, add it to `ROLES`, add it to `models
 `claimsense.config.config_path()` finds the file from any working directory. Only `claimsense/config.py`
 decides where the repository is (`repo_root()`, `config_path()`, `load_config()`; ADR-0016): never
 read `CLAIMSENSE_REPO`/`CLAIMSENSE_CONFIG` or walk `Path(__file__).parents` elsewhere
-(`tests/test_config.py` fails on it). Known drift still open:
-the agent prompts are inline `SYSTEM` strings (`config/prompts/` holds only the judge's rubric,
-`judge.md`, since `models.yaml` version 3). Moving them is the Agents
-owner's call (REF-16 plans to replace the coverage prompt); do not move them without the owner.
+(`tests/test_config.py` fails on it). Prompts: since `models.yaml` version 6 (29 Nov, P-04) each
+agent's prompt is `config/prompts/<role>.md` (extraction, coverage, critic, settlement,
+reflector; `judge.md` is the raters' rubric), read by `llm.prompt(name)`, which fills
+`{DATA_RULE}`. Never write a prompt inline (`tests/test_config.py` fails on a `("system", "...")`
+message or a `SYSTEM =`/`PROMPT =` string). A prompt change is a `models.yaml` version bump.
+The guard's prompt stays in `guardrails.py` until a guard model is chosen (P-08).
 
 **Stub mode.** With no `OPENROUTER_API_KEY`, or with `CLAIMSENSE_LLM=stub`, `get_llm()` returns
 `None` and every agent uses its deterministic fallback. Tests, Reflexion and the eval suite rely on
