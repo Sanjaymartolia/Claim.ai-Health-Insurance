@@ -2,8 +2,8 @@
 
 from decimal import Decimal
 
+from claimsense import clauses as C
 from claimsense.agents import CriticReport, Team
-from claimsense.agents import clauses as C
 from claimsense.contracts import ApprovalDecision, ApprovalLevel, DeductionReason
 from claimsense.graph import LocalRunner, Status
 

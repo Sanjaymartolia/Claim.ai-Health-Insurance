@@ -20,15 +20,15 @@ from typing import Any
 
 from prometheus_client import Counter, Gauge, Histogram
 
-from claimsense.contracts import DeductionReason
+from claimsense.contracts import ApprovalDecision, ApprovalLevel, DeductionReason
 
 #: The agents' route at the first review, as `eval/monitoring` names it.
 ROUTES = ("ready_for_approval", "needs_review", "blocked", "error")
 #: How a claim ends. `escalated` = a guard or claims-db stopped the payment and a person takes over.
 #: A run that stops on an error is not an outcome (a retry can finish it): RUN_ERRORS counts it.
 OUTCOMES = ("settled", "repudiated", "rejected", "escalated")
-LEVELS = ("adjudicator", "senior")
-DECISIONS = ("approve", "edit", "reject")
+LEVELS = tuple(level.value for level in ApprovalLevel)  # adjudicator, senior
+DECISIONS = tuple(decision.value for decision in ApprovalDecision)  # approve, edit, reject
 FLAG_KINDS = ("duplicate", "tariff", "sub_limit", "bill_total", "dates", "injection", "other")
 RULES = ("prompt_injection", "tool_acl")
 

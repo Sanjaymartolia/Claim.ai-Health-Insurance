@@ -8,12 +8,13 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from claimsense.agents import PolicyInfo, Team, make_stub_services
-from claimsense.agents.services import real_calculate
+from claimsense.agents import Team, make_stub_services
+from claimsense.calc.adjudication import real_calculate
 from claimsense.contracts import ApprovalDecision, ApprovalLevel, ApprovalToken
 from claimsense.graph.local import LocalRunner
 from claimsense.hooks.hooks import AuditLog
 from claimsense.mcp_servers.approvals import DemoIdentityProvider, InMemoryApprovalStore
+from claimsense.mcp_servers.records import PolicyInfo
 
 from .recorder import Recorder
 

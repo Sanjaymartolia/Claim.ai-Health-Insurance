@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from claimsense.agents import PolicyInfo
 from claimsense.contracts import Claim
+from claimsense.mcp_servers.records import PolicyInfo
 
 
 def span(text: str = "row") -> dict:

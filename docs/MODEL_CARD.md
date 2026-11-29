@@ -57,7 +57,7 @@ The claim flows through a fixed graph (`graph/build.py`):
 
 ### 2.2 Agents
 
-| Agent | Job | Tools it may call (`agents/permissions.py`) |
+| Agent | Job | Tools it may call (`hooks/permissions.py`) |
 |---|---|---|
 | Planner | Fills a fixed plan template | none |
 | Extraction | Turns documents into a typed `Claim`, verifies every source span, masks PII before the model, scans for injected instructions | none (reads only the documents it is given) |
@@ -70,7 +70,7 @@ A module-level assertion makes sure that only the settlement agent can ever hold
 
 ### 2.3 Foundation models
 
-All models are reached through OpenRouter, at temperature 0 (`agents/llm.py`).
+All models are reached through OpenRouter, at temperature 0 (`llm.py`).
 
 | Role | Model in use | Note |
 |---|---|---|
@@ -82,7 +82,7 @@ All models are reached through OpenRouter, at temperature 0 (`agents/llm.py`).
 
 **Resolved discrepancy (AGT-09).** Until 13 November 2026, `config/models.yaml` named
 `openai/gpt-4o-mini` for four roles while the agents took `openai/gpt-4.1-mini` from their own table
-in `agents/llm.py`. Since `models.yaml` version 2 the agents read their model IDs from the YAML,
+in `llm.py`. Since `models.yaml` version 2 the agents read their model IDs from the YAML,
 which now names the models in the table above. No run changed model. The prompts are still inline
 in the agent code (an open item for the Agents owner).
 
@@ -285,7 +285,7 @@ reviews to date. It does not record approvals.
 Update this card, and send it back to model risk validation, on every material change:
 
 - a new agent, or a changed agent role or tool permission;
-- a foundation model promoted or replaced (including any change in `agents/llm.py`);
+- a foundation model promoted or replaced (including any change in `llm.py`);
 - a change to a scorecard metric, weight, threshold or catastrophic gate (`scorecard.yaml`,
   `gate.yaml`);
 - a change to the policy corpus or the knowledge base;

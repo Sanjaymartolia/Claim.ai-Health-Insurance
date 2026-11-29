@@ -242,8 +242,8 @@ class CaseService:
         first: bool = False,
         admissible: bool = True,
     ) -> Iterator[Event]:
-        from claimsense.agents.llm import stub_mode
         from claimsense.hooks.hooks import AuditLog
+        from claimsense.llm import stub_mode
 
         run_id = uuid.uuid4().hex  # this run, apart from every other run of the same claim
         run = {
@@ -343,8 +343,9 @@ class CaseService:
 
             return real_services()
 
-        from claimsense.agents import PastClaim, PolicyInfo, make_stub_services
-        from claimsense.agents.services import real_calculate
+        from claimsense.agents import make_stub_services
+        from claimsense.calc.adjudication import real_calculate
+        from claimsense.mcp_servers.records import PastClaim, PolicyInfo
 
         raw_policy = packet.get("fixture_policy")
         policy = PolicyInfo.model_validate(raw_policy) if raw_policy else None

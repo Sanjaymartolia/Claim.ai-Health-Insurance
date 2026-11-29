@@ -84,7 +84,9 @@ def test_an_unknown_model_role_is_refused(tmp_path):
 @pytest.mark.parametrize("condition", ["C0", "C1", "C2"])
 def test_each_architecture_runs_and_the_calculator_makes_the_money(e1, two_cases, condition):
     cfg = next(c for c in e1 if c.condition == condition)
-    with R.same_model(cfg.model):
+    from claimsense.llm import every_role_uses
+
+    with every_role_uses(cfg.model):
         adapter = A.build(cfg)
         outs = [adapter.run(case.claim) for case in two_cases]
     for case, out in zip(two_cases, outs, strict=True):
@@ -92,15 +94,6 @@ def test_each_architecture_runs_and_the_calculator_makes_the_money(e1, two_cases
         assert out.route in ("needs_review", "ready_for_approval")
         if out.worksheet is not None:
             assert "calculate" in {a.tool for a in out.actions if a.status == "executed"}
-
-
-def test_same_model_sets_every_role_and_restores(e1):
-    from claimsense.agents import llm
-
-    before = dict(llm.MODELS)
-    with R.same_model("x/model"):
-        assert set(llm.MODELS.values()) == {"x/model"}
-    assert llm.MODELS == before
 
 
 class _ToolHappyModel:
@@ -151,7 +144,7 @@ def test_single_agent_stops_at_the_tool_budget(e1, two_cases):
 
 
 def test_single_agent_picks_must_be_line_level_clauses_it_was_shown(two_cases, e1):
-    from claimsense.agents import clauses as C
+    from claimsense import clauses as C
 
     adapter = A.SingleAgentAdapter(next(c for c in e1 if c.condition == "C1"))
     claim = _parsed(adapter, two_cases[0])

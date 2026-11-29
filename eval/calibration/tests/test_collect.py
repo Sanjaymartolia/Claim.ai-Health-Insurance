@@ -147,7 +147,7 @@ def test_pick_skips_explanations_already_labelled_and_continues_the_ids():
 
 
 def _not_stub(monkeypatch):
-    monkeypatch.setattr("claimsense.agents.llm.stub_mode", lambda: False)
+    monkeypatch.setattr("claimsense.llm.stub_mode", lambda: False)
 
 
 def test_collect_into_a_new_folder_skips_what_an_earlier_set_labelled(tmp_path, monkeypatch):

@@ -18,14 +18,13 @@ line, the same rule as the stub coverage analyst, and `OracleStubLM` plays the n
 so the BootstrapFewShot-with-teacher path is exercised. Their numbers are a harness check, never a
 result; `scripts/run_reflexion_dspy.py` stamps the report accordingly.
 
-Model ids come from `agents.llm.MODELS` (student = coverage, coach/reflection = reflector), so the
+Model ids come from `llm.MODELS` (student = coverage, coach/reflection = reflector), so the
 DSPy run uses the same models as the agents and the same `CLAIMSENSE_MODEL_*` overrides.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -37,8 +36,9 @@ from dspy.lm15 import Message, Response, TextPart, Usage
 
 from claimsense.agents import CoverageAgent, Services, reference_calculate
 from claimsense.agents.coverage import SYSTEM, render_bill_lines, render_claim_context
-from claimsense.agents.llm import MODELS, stub_mode
+from claimsense.config import openrouter_api_key
 from claimsense.contracts import Claim, Lesson
+from claimsense.llm import MODELS, OPENROUTER_BASE_URL, stub_mode
 
 from .evaluator import DevCase
 
@@ -367,14 +367,14 @@ class Models:
 
 def configure_dspy(cases: list[DevCase] | None = None, cache: bool = True) -> Models:
     """Student = the coverage model, coach and reflector = the reflector model, as the agents use
-    them (`agents.llm.MODELS`, overridable with `CLAIMSENSE_MODEL_COVERAGE` / `_REFLECTOR`). Stub
+    them (`llm.MODELS`, overridable with `CLAIMSENSE_MODEL_COVERAGE` / `_REFLECTOR`). Stub
     mode (no key, or `CLAIMSENSE_LLM=stub`) gives the offline LMs above. The JSON adapter is used
     so the `choices` dict round-trips the same way for every model."""
     if stub_mode():
         models = Models(StubLM(), OracleStubLM(cases or []), StubLM("stub-reflection"), "stub", {})
     else:
-        key = os.environ["OPENROUTER_API_KEY"]
-        base = "https://openrouter.ai/api/v1"
+        key = openrouter_api_key()
+        base = OPENROUTER_BASE_URL
         student_id, coach_id = MODELS["coverage"], MODELS["reflector"]
         models = Models(
             dspy.LM(

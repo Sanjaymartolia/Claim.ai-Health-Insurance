@@ -11,7 +11,7 @@ pytest.importorskip("fastmcp")
 from fastmcp import Client  # noqa: E402
 
 from claimsense.agents import CoverageAgent, make_stub_services  # noqa: E402
-from claimsense.agents.services import real_calculate  # noqa: E402
+from claimsense.calc.adjudication import real_calculate  # noqa: E402
 from claimsense.contracts import Claim, Worksheet  # noqa: E402
 from claimsense.mcp_servers import adjudication_calc  # noqa: E402
 from claimsense.reflexion.cases import packet_from_fixture  # noqa: E402

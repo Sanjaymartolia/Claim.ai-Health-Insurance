@@ -8,56 +8,20 @@ approval requirement derived from authoritative worksheet fields.
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
-import sys
 import threading
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from pathlib import Path
 
-from pydantic import BaseModel
-
-
-def _ensure_claimsense_on_path() -> None:
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for candidate in candidates:
-        if (candidate / "claimsense").is_dir():
-            sys.path.insert(0, str(candidate))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from claimsense.agents.services import PastClaim, PolicyInfo, line_fingerprint  # noqa: E402
-from claimsense.contracts import ApprovalToken, Claim, DeductionReason, Worksheet  # noqa: E402
+from claimsense.config import claims_db_path
+from claimsense.contracts import ApprovalToken, Claim, DeductionReason, Worksheet
+from claimsense.mcp_servers.errors import ToolError
+from claimsense.mcp_servers.records import PastClaim, PolicyInfo, line_fingerprint
 
 try:
     from . import approvals as appr
 except ImportError:
     import approvals as appr
-
-
-class ToolError(BaseModel):
-    error: str
-    code: str = "claims_db_error"
-    retryable: bool = False
-
-
-def _default_db_path() -> str:
-    return os.environ.get("CLAIMSENSE_CLAIMS_DB", "claimsense_claims.db")
 
 
 _SCHEMA = """
@@ -87,7 +51,7 @@ class ClaimsDatabase:
     """SQLite-backed claims store with the signed approval store on the same connection."""
 
     def __init__(self, path: str | None = None):
-        self.path = path or _default_db_path()
+        self.path = path or claims_db_path()
         self._conn = sqlite3.connect(self.path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._lock = threading.Lock()

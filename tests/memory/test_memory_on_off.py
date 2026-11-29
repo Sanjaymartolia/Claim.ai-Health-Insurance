@@ -8,9 +8,10 @@ changes an amount.
 from datetime import date
 from decimal import Decimal
 
-from claimsense.agents import PastClaim, PolicyInfo, make_stub_services
+from claimsense.agents import make_stub_services
 from claimsense.agents.fraud import FraudAgent
 from claimsense.contracts import Claim
+from claimsense.mcp_servers.records import PastClaim, PolicyInfo
 from claimsense.reflexion.cases import load_cases
 
 from .test_claim_history import make_claim, sub_limit_worksheet

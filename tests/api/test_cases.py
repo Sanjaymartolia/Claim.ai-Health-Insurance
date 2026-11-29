@@ -9,8 +9,8 @@ import pytest
 
 pytest.importorskip("langgraph.checkpoint.sqlite")
 
-from claimsense.agents.clauses import HOSPITALISATION  # noqa: E402
 from claimsense.api import demo  # noqa: E402
+from claimsense.clauses import HOSPITALISATION  # noqa: E402
 
 from .conftest import (  # noqa: E402
     ALICE,
@@ -201,3 +201,22 @@ def test_a_wrong_token_is_told_it_is_not_valid(client):
     response = client.get("/claims/nope", headers={"Authorization": "Bearer not-a-token"})
     assert response.status_code == 401
     assert response.json()["detail"] == "a valid reviewer token is required"
+
+
+def test_the_resume_payload_carries_the_decision_as_a_plain_string(client, monkeypatch):
+    """The decision is checkpointed as LangGraph's resume payload. It was a plain str until the
+    request schema took `ApprovalDecision`; an enum object there is an unregistered type to the
+    checkpoint serialiser (strict mode refuses it). The route passes `.value`."""
+    from claimsense.api.runner import CaseService
+
+    seen = []
+    original = CaseService.decide
+
+    def spy(self, case_id, decision, reviewer):
+        seen.append(decision["decision"])
+        return original(self, case_id, decision, reviewer)
+
+    monkeypatch.setattr(CaseService, "decide", spy)
+    sse(start(client, "CLM-0004"))
+    sse(decide(client, "CLM-0004", CAROL))
+    assert seen == ["approve"] and type(seen[0]) is str

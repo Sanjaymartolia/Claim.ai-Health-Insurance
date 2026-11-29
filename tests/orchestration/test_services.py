@@ -5,7 +5,8 @@ import types
 from decimal import Decimal
 
 import claimsense.mcp_servers as mcp_pkg
-from claimsense.agents.services import real_calculate, real_services
+from claimsense.agents.services import real_services
+from claimsense.calc.adjudication import real_calculate
 
 BINDINGS = {
     "policy_kb": ["policy_search", "get_clause"],

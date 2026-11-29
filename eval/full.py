@@ -72,10 +72,10 @@ def self_check(tolerance_inr: int = 0) -> tuple[bool, list[str]]:
 
 
 def _reset_model_cache() -> None:
-    """`agents.llm.get_llm` caches per role. Anything built under the stub override must not be
+    """`llm.get_llm` caches per role. Anything built under the stub override must not be
     reused by a real-model run that follows, so the cache is cleared (runtime only, no code
     change)."""
-    from claimsense.agents.llm import get_llm
+    from claimsense.llm import get_llm
 
     get_llm.cache_clear()
 

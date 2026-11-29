@@ -80,7 +80,7 @@ def claim():
 
 
 def _calc():
-    from claimsense.agents.services import real_calculate
+    from claimsense.calc.adjudication import real_calculate
 
     return real_calculate
 
@@ -106,7 +106,7 @@ def test_model_numbers_are_kept_as_given_and_their_error_measured(claim, monkeyp
     fake = SimpleNamespace(
         with_structured_output=lambda _s: SimpleNamespace(invoke=lambda _m: wrong)
     )
-    monkeypatch.setattr("claimsense.agents.llm.get_llm", lambda _role: fake)
+    monkeypatch.setattr("claimsense.llm.get_llm", lambda _role: fake)
     fn = A.LlmArithmetic(_calc())
     ws = fn(claim, {})
     assert ws.total_payable == Decimal(str(round(float(truth.total_payable) + 1000, 2)))

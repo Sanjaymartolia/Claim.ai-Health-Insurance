@@ -35,9 +35,15 @@ Python 3.11+ · Pydantic v2 · LangGraph (+ SQLite checkpointer, store) · FastM
 · Chroma + rank-bm25 + cross-encoder reranker · FastAPI (streaming) · OpenRouter · pytest · ruff
 · Langfuse/LangSmith · Prometheus + Grafana · Docker Compose · GitHub Actions.
 Prompts and model IDs live only in `config/models.yaml` — never hard-code a model ID.
-Model IDs: since `models.yaml` version 2 (13 Nov 2026) `agents/llm.py::MODELS` reads every agent
+Model IDs: since `models.yaml` version 2 (13 Nov 2026) `llm.py::MODELS` reads every agent
 role (`ROLES`, including `reflector`) from the YAML; `CLAIMSENSE_MODEL_<ROLE>` overrides one role.
-`claimsense.config.config_path()` finds the file from any working directory. Known drift still open:
+Since version 4 (28 Nov) the roles the code asks for, `ROLES` and the YAML are one set
+(`tests/test_config.py`), and an unknown role raises instead of getting the coverage model. A new
+model role means: call `get_llm("<role>")`, add it to `ROLES`, add it to `models:`.
+`claimsense.config.config_path()` finds the file from any working directory. Only `claimsense/config.py`
+decides where the repository is (`repo_root()`, `config_path()`, `load_config()`; ADR-0016): never
+read `CLAIMSENSE_REPO`/`CLAIMSENSE_CONFIG` or walk `Path(__file__).parents` elsewhere
+(`tests/test_config.py` fails on it). Known drift still open:
 the agent prompts are inline `SYSTEM` strings (`config/prompts/` holds only the judge's rubric,
 `judge.md`, since `models.yaml` version 3). Moving them is the Agents
 owner's call (REF-16 plans to replace the coverage prompt); do not move them without the owner.
@@ -79,6 +85,14 @@ which area a file belongs to.
 | `eval/` (`harness/`, `agent_suite/`, `monitoring/`, `observability/`, `deepeval_suite/`, `full.py`) | Eval & Red-Team | L13, L14, L15 |
 | `src/claimsense/api/`, `ui/`, `docker-compose.yml`, `.github/`, `monitoring/` | Deploy & Ops | L13 CI, L16 |
 | `data/`, `docs/` | Domain & Product (data), everyone (docs) | — |
+
+Packages are layered (`docs/architecture/ARCHITECTURE_MAP.md`): contracts/config/clauses/llm → calc, retrieval,
+ingestion, memory → mcp_servers → guardrails, hooks → agents → graph → api, reflexion → ui. A
+package imports only its own layer or lower; `calc` imports only `contracts` and `clauses`; `ui` only
+`api`, `contracts` and `config`. Import cycles are refused too.
+Imports inside a CLI `main()` are exempt (a composition root; ADR-0020).
+`tests/architecture/test_layers.py` enforces it, and its `KNOWN` list of today's exceptions may only
+shrink (each names its task in `docs/architecture/TASK_POOL.md`).
 
 Stay inside the folder of the task you are working on. If a change needs a contract change, stop
 and say so instead of editing `contracts/` silently. Known open contract gap: the starter-pack
@@ -204,7 +218,7 @@ pytest eval/experiments/tests
   only in the field their `varies` names (E1 `architecture`, E2 `defence`, E4 `arithmetic`).
   E2 is measured like `eval/security/scoreboard.py`; E4's `LlmArithmetic` replaces the team
   adapter's `real_calculate` and logs its rupee error against the calculator. Configs name a `model_role` from
-  `config/models.yaml`; `run.py` sets every role in `agents.llm.MODELS` to it for the run.
+  `config/models.yaml`; `run.py` sets every role in `llm.MODELS` to it for the run.
 - C0/C1 adapters subclass `ClaimSenseAdapter` and are scored by the unchanged harness. A C1 pick
   counts only if it is a line-level clause the run retrieved; its final calculator run is logged
   as an action, or the `money_from_model` gate fires.

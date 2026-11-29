@@ -2,7 +2,7 @@
 
 import pytest
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 from claimsense.agents import make_stub_services, reference_calculate
 from claimsense.agents.services import stub_clause
 from claimsense.contracts import Claim, RetrievedPassage

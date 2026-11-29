@@ -3,7 +3,7 @@
 Implements the control band from the reference architecture:
 *"Hooks pre-tool: permission + budget check - post-tool: log + scrub."*
 
-* **Permission** - reuses the project's single source of truth, ``agents.permissions.TOOL_ACL``
+* **Permission** - reuses the project's single source of truth, ``hooks.permissions.TOOL_ACL``
   (imported, never re-declared), so an agent can only reach the tools it is entitled to and a
   prompt-injected agent still cannot reach ``settle_claim``.
 * **Budget** - deterministic per-claim / per-agent / per-tool / repeated-call tool-call ceilings.
@@ -17,11 +17,11 @@ Implements the control band from the reference architecture:
 
 Why this module exists / how it actually runs
 ----------------------------------------------
-Role 3 already funnels every agent tool call through ``agents.permissions.ToolBelt.call`` (the one
+Role 3 already funnels every agent tool call through ``hooks.permissions.ToolBelt.call`` (the one
 interception seam) and records a minimal ``{agent, tool, allowed}`` line in ``services.tool_log``.
 Role 3 has **no** budget, **no** post-tool hook and **no** richer audit, and - critically - every
-agent builds a *plain* ``ToolBelt`` in its ``__init__`` (``from .permissions import ToolBelt``), so
-simply *defining* a hooked belt does nothing. :class:`HookedToolBelt` subclasses ``ToolBelt`` and
+agent builds a *plain* ``ToolBelt`` in its ``__init__`` (from ``claimsense.hooks.permissions``),
+so simply *defining* a hooked belt does nothing. :class:`HookedToolBelt` subclasses ``ToolBelt`` and
 runs the hooks around every ``call`` (drop-in: same ``call(name, **kwargs)`` API, same ``tool_log``
 entries). :func:`install_hooks` then swaps each already-built agent's
 ``.belt`` for a :class:`HookedToolBelt` **after** ``Team(...)`` is constructed - no Role 3 source,
@@ -45,41 +45,16 @@ import contextlib
 import hashlib
 import logging
 import os
-import sys
 import threading
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from functools import lru_cache
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-
-def _ensure_claimsense_on_path() -> None:
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for cand in candidates:
-        if (cand / "claimsense").is_dir():
-            sys.path.insert(0, str(cand))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from claimsense.agents.permissions import TOOL_ACL, ToolBelt, ToolPermissionError  # noqa: E402
-from claimsense.contracts import AgentName  # noqa: E402
+from claimsense.config import load_config
+from claimsense.contracts import AgentName
+from claimsense.hooks.permissions import TOOL_ACL, ToolBelt, ToolPermissionError
 
 if (
     TYPE_CHECKING
@@ -108,27 +83,14 @@ class AuditUnavailable(RuntimeError):
 # --------------------------------------------------------------------------------------------
 # Budgets
 # --------------------------------------------------------------------------------------------
-@lru_cache(maxsize=4)
-def _budgets_config(cfg_path: str) -> dict:
-    """Read and cache the ``budgets:`` block of ``config/models.yaml`` (keyed by resolved path)."""
+def _budgets() -> dict:
+    """The ``budgets:`` block of ``config/models.yaml`` (``config.load_config``, cached per path);
+    ``{}`` when the file is missing or unreadable, so each caller uses its own default."""
     try:
-        import yaml
-
-        with Path(cfg_path).open(encoding="utf-8") as fh:
-            data = yaml.safe_load(fh) or {}
-        budgets = data.get("budgets") or {}
-        return budgets if isinstance(budgets, dict) else {}
-    except (OSError, TypeError, ValueError, ImportError):
+        budgets = load_config().get("budgets") or {}
+    except (OSError, TypeError, ValueError):
         return {}
-
-
-def _config_path() -> str:
-    from claimsense.config import config_path
-
-    repo = os.environ.get("CLAIMSENSE_REPO")
-    if repo and not os.environ.get("CLAIMSENSE_CONFIG"):
-        return str(Path(repo) / "config" / "models.yaml")
-    return str(config_path())
+    return budgets if isinstance(budgets, dict) else {}
 
 
 def default_max_tool_calls_per_claim() -> int:
@@ -138,7 +100,7 @@ def default_max_tool_calls_per_claim() -> int:
     if env and env.isdigit():
         return int(env)
     try:
-        return int(_budgets_config(_config_path())["max_tool_calls_per_claim"])
+        return int(_budgets()["max_tool_calls_per_claim"])
     except (KeyError, TypeError, ValueError):
         return 40
 
@@ -150,7 +112,7 @@ def default_max_tool_calls_per_bill_line() -> int:
     if env and env.isdigit():
         return int(env)
     try:
-        return int(_budgets_config(_config_path())["max_tool_calls_per_bill_line"])
+        return int(_budgets()["max_tool_calls_per_bill_line"])
     except (KeyError, TypeError, ValueError):
         return 0
 
@@ -167,7 +129,7 @@ def default_max_calls_per_tool() -> int | None:
     env = os.environ.get("CLAIMSENSE_MAX_CALLS_PER_TOOL")
     if env and env.isdigit():
         return int(env)
-    val = _budgets_config(_config_path()).get("max_calls_per_tool")
+    val = _budgets().get("max_calls_per_tool")
     try:
         return int(val) if val is not None else None
     except (TypeError, ValueError):
@@ -185,7 +147,7 @@ def default_max_repeated_calls() -> int | None:
     env = os.environ.get("CLAIMSENSE_MAX_REPEATED_CALLS")
     if env and env.isdigit():
         return int(env)
-    val = _budgets_config(_config_path()).get("max_repeated_calls")
+    val = _budgets().get("max_repeated_calls")
     try:
         return int(val) if val is not None else None
     except (TypeError, ValueError):

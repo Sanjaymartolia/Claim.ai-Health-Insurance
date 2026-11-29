@@ -23,7 +23,7 @@ from claimsense.agents.mcp_services import (  # noqa: E402
     mcp_services,
     stdio_connections,
 )
-from claimsense.agents.services import real_calculate  # noqa: E402
+from claimsense.calc.adjudication import real_calculate  # noqa: E402
 from claimsense.contracts import ApprovalLevel, Claim  # noqa: E402
 from claimsense.hooks.pins import ToolPinError, load_pins  # noqa: E402
 from claimsense.mcp_servers import approvals as appr  # noqa: E402

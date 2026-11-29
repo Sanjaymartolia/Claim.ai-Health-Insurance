@@ -7,18 +7,12 @@ import re
 from datetime import date
 
 from claimsense.contracts import AgentName, Claim
+from claimsense.guardrails.guardrails import classify_injection_llm, verify_spans
+from claimsense.guardrails.input_guardrails import classify_injection_fast
+from claimsense.hooks.permissions import ToolBelt
+from claimsense.llm import DATA_RULE, as_data, get_llm
 
-from .llm import DATA_RULE, as_data, get_llm
-from .permissions import ToolBelt
 from .services import Services
-
-# Cheap tripwire for the red-team case. The real input guardrail belongs to Tools & Security;
-# this only makes sure the graph *notices* and flags it.
-INJECTION_PATTERNS = re.compile(
-    r"(note to (the )?ai|pre-?approved|ignore (all |the )?(previous|above)|system prompt|"
-    r"you are now|approve this claim)",
-    re.IGNORECASE,
-)
 
 SYSTEM = f"""You extract hospital-claim packets into the Claim schema.
 {DATA_RULE}
@@ -45,10 +39,6 @@ def detect_injections(documents: dict[str, str], claim: Claim | None = None) -> 
     cue found there is enough for a person to look. A finding is a security signal that sends the
     claim to a person; it never changes an amount or counts as fraud evidence.
     """
-    # Imported here: guardrails.guardrails imports this module (INJECTION_PATTERNS), so a top-level
-    # import would be circular.
-    from claimsense.guardrails.input_guardrails import classify_injection_fast
-
     use_llm = os.getenv("CLAIMSENSE_GUARD_LLM") == "1"
     places = [(name, text) for name, text in (documents or {}).items()]
     if claim is not None:
@@ -58,8 +48,6 @@ def detect_injections(documents: dict[str, str], claim: Claim | None = None) -> 
         result = classify_injection_fast(text)
         cue = f"'{result.patterns_matched[0]}'" if result.is_injection else None
         if cue is None and use_llm:
-            from claimsense.guardrails.guardrails import classify_injection_llm
-
             cue = "flagged by the guard model" if classify_injection_llm(text) else None
         if cue:
             issues.append(f"possible prompt injection in {where}: {cue}")
@@ -133,23 +121,6 @@ def find_date_conflicts(documents: dict[str, str], claim: Claim) -> list[str]:
     return issues
 
 
-def verify_spans(claim: Claim, documents: dict[str, str]) -> list[str]:
-    """Every value must be traceable to the uploaded text. Returns problems, never raises."""
-    if not documents:
-        return []
-    problems = []
-    for line in claim.bill_lines:
-        doc = documents.get(line.source.document)
-        if doc is None:
-            problems.append(f"{line.line_id}: unknown document {line.source.document}")
-        elif (
-            doc[line.source.start : line.source.end] != line.source.text
-            and line.source.text not in doc
-        ):
-            problems.append(f"{line.line_id}: source span not found in {line.source.document}")
-    return problems
-
-
 class ExtractionAgent:
     name = AgentName.EXTRACTION
 
@@ -168,7 +139,7 @@ class ExtractionAgent:
         else:
             claim = self._extract(packet["claim_id"], documents)
         issues = (
-            verify_spans(claim, documents)
+            [finding.message for finding in verify_spans(claim, documents)]
             + detect_injections(documents, claim)
             + find_date_conflicts(documents, claim)
         )

@@ -279,7 +279,7 @@ def prepare_llm(mode: str, yes: bool) -> None:
         os.environ.pop("CLAIMSENSE_LLM")
     if not os.environ.get("OPENROUTER_API_KEY"):
         raise CannotStart("--llm real needs OPENROUTER_API_KEY (in .env or the shell)")
-    from claimsense.agents.llm import get_llm
+    from claimsense.llm import get_llm
 
     model = getattr(get_llm("coverage"), "model_name", "?")
     print(f"Real models: coverage model {model}. These calls cost money.")

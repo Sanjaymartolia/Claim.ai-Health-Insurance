@@ -242,7 +242,7 @@ AGT-13 records that this table rejects correct deductions for clauses 6.2.6 and 
 
 **Matched: "Platform integration"** (Issue 3; Issues 1 and 2 matched "Common tools").
 
-Two integrations work. The agents reach models through OpenRouter in `agents/llm.py`. The
+Two integrations work. The agents reach models through OpenRouter in `llm.py`. The
 retrieval layer uses Chroma. `docker-compose.yml` starts the API, Chroma, Prometheus and Grafana.
 
 **Not 3.** The integration story of this project is MCP, and no code imports an MCP server. The
@@ -409,7 +409,7 @@ Score unchanged.
 
 **Matched: "Moderate cost/speed".** This is the lowest score in the report.
 
-Three things help. `agents/llm.py` defaults most roles to a cheap model and reserves a strong one
+Three things help. `llm.py` defaults most roles to a cheap model and reserves a strong one
 for reflection. `temperature=0` keeps runs repeatable. Stub mode runs the whole pipeline offline
 and free.
 
@@ -441,7 +441,7 @@ measure cost in every real run (about $0.0013 per claim on 12 November), but tha
 measurement outside the product.
 
 Issue 3 (14 November): two of the reasons above are gone. AGT-09 is settled: since 13 November
-`agents/llm.py` reads every agent role from `config/models.yaml` version 2. The case API counts
+`llm.py` reads every agent role from `config/models.yaml` version 2. The case API counts
 tokens and US dollars for every claim run in `src/` (`api/metrics.py` `llm_usage`, metrics
 `claimsense_tokens_total` and `claimsense_cost_usd_total`), and the case UI shows cost per claim.
 **Still not 2.** The product measures cost but does not limit it: `max_cost_usd_per_claim` is
@@ -455,7 +455,7 @@ Several real controls run in the live path. `agents/extraction.py` verifies ever
 scans for injected instructions. The Pydantic contracts validate every object. The critic
 recomputes the arithmetic. The stub `settle_claim` checks the approval token on the server side.
 
-Two controls are stronger than the matched level. `agents/permissions.py` gives each agent a tool
+Two controls are stronger than the matched level. `hooks/permissions.py` gives each agent a tool
 allow-list, re-checks it inside `ToolBelt.call`, logs every allowed and denied call, and holds a
 module-level assertion that `settle_claim` can never reach a non-settlement agent. The approval
 gate interrupts the graph for a person, binds the token to the worksheet hash, and voids all
@@ -532,7 +532,7 @@ the four tool servers over MCP, each in its own process (`agents/mcp_services.py
 server gets only the settings it reads, and the client refuses a server whose advertised tools
 differ from the eight reviewed MCP pins. The case API speaks HTTP with typed JSON and server-sent
 events. AGT-09 is settled: `config/models.yaml` version 2 is the one source of model ids, read by
-`agents/llm.py`. **Not 5.** "Full vendor neutrality" is far off: Chroma has no abstraction layer,
+`llm.py`. **Not 5.** "Full vendor neutrality" is far off: Chroma has no abstraction layer,
 LangGraph is woven through the graph layer, every product agent defaults to one model family, and
 the prompts are inline strings.
 

@@ -436,7 +436,7 @@ def preflight(force_stub: bool) -> str | None:
 
     if force_stub:
         os.environ["CLAIMSENSE_LLM"] = "stub"
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     if stub_mode():
         print("mode: stub (deterministic agents, no model calls, free)\n")
@@ -458,7 +458,7 @@ def overwrite_problem(out: Path) -> str | None:
     """A stub run never replaces a real-model run: reports quote those runs, and they cost money
     to redo (on 14 November 2026 two quoted runs were found overwritten by stub reruns). An error
     message, or None. Call after `preflight`, which settles stub or real."""
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
 
     try:
         with (out / "traces.jsonl").open(encoding="utf-8") as f:

@@ -84,7 +84,7 @@ def disagreements_md() -> str:
 
 def build_run_fn(args):
     if args.calculator == "team":
-        from claimsense.agents.services import real_calculate
+        from claimsense.calc.adjudication import real_calculate
 
         factory = stub_services_factory(calculate=real_calculate)
     else:
@@ -355,7 +355,7 @@ def main(argv=None):
         "--calculator",
         choices=["reference", "team"],
         default="reference",
-        help="'team' uses the team calculator through agents.services.real_calculate",
+        help="'team' uses the team calculator through calc.adjudication.real_calculate",
     )
     ap.add_argument(
         "--tolerance-rs",

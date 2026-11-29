@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 from claimsense.contracts import (
     Claim,
     Deduction,
@@ -219,8 +219,6 @@ def adjudicate(
     sub_limits_used: dict[str, Decimal] | None = None,
 ) -> Worksheet:
     """Calculate a reconciled worksheet using ADR-0009 ordering and ratios."""
-    # Local import avoids services <-> adjudication module import cycle.
-    from claimsense.agents.services import in_bill_duplicates
 
     rules = rules or PolicyRules()
     _validate_claim(claim)
@@ -361,3 +359,31 @@ def adjudicate(
         total_payable=total_payable,
         fraud_flags=list(fraud_flags or []),
     )
+
+
+def in_bill_duplicates(claim: Claim) -> dict[str, str]:
+    """{repeat line_id: first line_id} for lines billed twice inside one bill: same category, same
+    description (case and spacing ignored), same amount (B5 / DEC-04, ADR-0009). The fraud agent
+    flags them and the calculators deduct them, so both must use this one rule."""
+    first_seen: dict[tuple, str] = {}
+    repeats: dict[str, str] = {}
+    for line in claim.bill_lines:
+        key = (line.category, " ".join(line.description.lower().split()), line.amount)
+        if key in first_seen:
+            repeats[line.line_id] = first_seen[key]
+        else:
+            first_seen[key] = line.line_id
+    return repeats
+
+
+# The calculator as `Services.calculate` and the adjudication-calc tool call it: `adjudicate` with
+# the default policy rules, plus the worksheet version and fraud flags, which change no amount.
+# The docstring is part of the reviewed tool definition (config/tool_pins.json): change it only
+# with a pin update. The eval's reference calculator is the other implementation (task T-04).
+def real_calculate(
+    claim: Claim, clause_choices: dict[str, str], version: int = 1, fraud_flags=None, **_
+) -> Worksheet:
+    """Adapter onto the team calculator (T15). Swap it into Services.calculate on day 3."""
+    ws = adjudicate(claim, clause_choices, PolicyRules())
+    # version / flags don't change any amount, so copying them on is safe
+    return ws.model_copy(update={"version": version, "fraud_flags": list(fraud_flags or [])})

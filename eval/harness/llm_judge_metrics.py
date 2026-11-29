@@ -26,12 +26,10 @@ import os
 import re
 from pathlib import Path
 
+from claimsense.llm import OPENROUTER_BASE_URL  # noqa: E402 - the one place the endpoint is named
+
 from .loader import KNOWLEDGE_BASE, REPO_ROOT
 from .models import AgentOutput, ClaimRecord, EvalCase, MetricResult
-
-#: OpenRouter speaks the OpenAI wire format, so the plain `openai` provider works with a new base
-#: url. Kept here, not in a config file, because it is a property of OpenRouter, not a tuning knob.
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 
 def load_key_from_dotenv() -> bool:
@@ -187,7 +185,8 @@ def _build_scorer():  # noqa: ANN202 - ragas types are not importable without th
     try:
         from openai import AsyncOpenAI
 
-        from claimsense.config import model_for, openrouter_api_key
+        from claimsense.config import openrouter_api_key
+        from claimsense.llm import MODELS
     except ImportError as e:  # pragma: no cover
         raise JudgeUnavailableError(f"judge dependencies missing: {e}") from e
 
@@ -200,7 +199,7 @@ def _build_scorer():  # noqa: ANN202 - ragas types are not importable without th
             "the rest of the harness does not."
         ) from e
 
-    model = model_for("judge")
+    model = MODELS["judge"]
     llm = llm_factory(
         model, provider="openai", client=AsyncOpenAI(api_key=api_key, base_url=OPENROUTER_BASE_URL)
     )

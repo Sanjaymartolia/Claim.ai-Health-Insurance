@@ -7,14 +7,21 @@ offline and for free; switch to a real model once the plumbing works.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
+from collections.abc import Iterator
 from functools import cache
 
-from claimsense.config import config_path, load_config
+from claimsense.config import config_path, load_config, openrouter_api_key
+
+#: OpenRouter speaks the OpenAI wire format, so OpenAI-style clients work with this base url. Kept
+#: in code, not in models.yaml, because it is a property of OpenRouter, not a tuning knob.
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 #: The roles that call a model. Their IDs live only in config/models.yaml (L16, `models:`).
-ROLES = ("extraction", "coverage", "critic", "fraud", "settlement", "reflector")
+#: tests/test_config.py keeps this set equal to the roles the code asks for and to the YAML.
+ROLES = ("extraction", "coverage", "critic", "settlement", "reflector", "judge", "guard")
 
 
 def _models() -> dict[str, str]:
@@ -51,14 +58,32 @@ def get_llm(role: str):
         return None
     if not MODELS:
         raise RuntimeError(f"no model IDs: {config_path()} was not found (set CLAIMSENSE_CONFIG)")
+    if role not in MODELS:  # never another role's model: that hid the guard and judge models
+        raise KeyError(f"no model role {role!r}; the roles are {sorted(MODELS)}")
     from langchain_openai import ChatOpenAI  # imported lazily so tests need no key
+    from pydantic import SecretStr
 
     return ChatOpenAI(
-        model=MODELS.get(role, MODELS["coverage"]),
-        api_key=os.environ["OPENROUTER_API_KEY"],
-        base_url="https://openrouter.ai/api/v1",
+        model=MODELS[role],
+        api_key=SecretStr(openrouter_api_key()),
+        base_url=OPENROUTER_BASE_URL,
         temperature=0,
     )
+
+
+@contextlib.contextmanager
+def every_role_uses(model: str) -> Iterator[None]:
+    """For one run, every role uses `model` (the experiments compare designs on one model).
+    Afterwards the configured models come back. The model cache is cleared on entry and on exit."""
+    saved = dict(MODELS)
+    MODELS.update(dict.fromkeys(MODELS, model))
+    get_llm.cache_clear()
+    try:
+        yield
+    finally:
+        MODELS.clear()
+        MODELS.update(saved)
+        get_llm.cache_clear()
 
 
 def as_data(name: str, text: str) -> str:

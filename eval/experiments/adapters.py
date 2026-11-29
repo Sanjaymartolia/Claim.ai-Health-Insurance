@@ -196,7 +196,7 @@ class FinalDecision(BaseModel):
 
 
 def _system() -> str:
-    from claimsense.agents.llm import DATA_RULE
+    from claimsense.llm import DATA_RULE
 
     return (
         "You adjudicate one Arogya Sanjeevani reimbursement claim on your own. You have tools; "
@@ -209,7 +209,7 @@ def _system() -> str:
 
 
 def _brief(claim: Any, documents: dict[str, str]) -> str:
-    from claimsense.agents.llm import as_data
+    from claimsense.llm import as_data
 
     lines = "\n".join(
         f"{b.line_id} | {b.category.value} | {b.description} | Rs {b.amount} | days={b.days}"
@@ -329,7 +329,7 @@ class SingleAgentAdapter(_Base):
 
     def _stub_decision(self, claim: Any, services: Any) -> tuple:
         """No model (stub mode): top line-level search hit per line. Plumbing only."""
-        from claimsense.agents import clauses as C
+        from claimsense import clauses as C
 
         seen: dict[str, str] = {}
         picks = []
@@ -345,10 +345,10 @@ class SingleAgentAdapter(_Base):
         return final, seen, ["policy_search"] * len(claim.bill_lines), "stub"
 
     def run(self, claim: ClaimRecord) -> AgentOutput:
-        from claimsense.agents import clauses as C
+        from claimsense import clauses as C
         from claimsense.agents.coverage import Admissibility
-        from claimsense.agents.llm import get_llm
         from claimsense.contracts import Claim
+        from claimsense.llm import get_llm
 
         started = time.perf_counter()
         services = self._services(claim)
@@ -452,7 +452,7 @@ ARITHMETIC_SYSTEM = (
 
 def rules_in_words(claim: Any) -> str:
     """The calculator's rules (`calc.adjudication.PolicyRules`), as text for the model."""
-    from claimsense.agents import clauses as C
+    from claimsense import clauses as C
     from claimsense.calc.adjudication import FULLY_DEDUCTED, PolicyRules
 
     r = PolicyRules()
@@ -492,7 +492,7 @@ class LlmArithmetic:
         fraud_flags: list[str] | None = None,
         **kw: Any,
     ) -> Any:
-        from claimsense.agents.llm import get_llm
+        from claimsense.llm import get_llm
 
         truth = self.calculator(
             claim, clause_choices, version=version, fraud_flags=fraud_flags, **kw
@@ -522,7 +522,7 @@ def to_worksheet(answer: LlmWorksheet, claim: Any, version: int, fraud_flags: An
     do not add up are scored as given; `reconciles` says whether the contract would accept them."""
     from decimal import Decimal
 
-    from claimsense.agents import clauses as C
+    from claimsense import clauses as C
     from claimsense.contracts import Deduction, DeductionReason, Worksheet, WorksheetLine
 
     def money(x: float) -> Decimal:

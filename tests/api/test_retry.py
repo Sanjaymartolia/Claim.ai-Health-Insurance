@@ -89,9 +89,9 @@ def test_retry_is_refused_when_nothing_stopped(client):
 def test_a_retry_after_a_lost_settlement_reply_ends_settled_with_history(client, monkeypatch):
     """The write committed but its answer never came (an MCP timeout). The retry used to be
     refused as a second payment, so a paid claim read 'escalated' and kept no claim history."""
-    from claimsense.agents import PolicyInfo
     from claimsense.api import runner as R
     from claimsense.mcp_servers.claims_db import ClaimsDatabase
+    from claimsense.mcp_servers.records import PolicyInfo
 
     monkeypatch.setenv("CLAIMSENSE_APPROVAL_SECRET", "test-only-approval-secret-0123456789")
     db = ClaimsDatabase(":memory:")
@@ -135,7 +135,7 @@ def test_a_retry_after_a_lost_settlement_reply_ends_settled_with_history(client,
 def test_a_security_stop_is_named_and_cannot_be_retried(client, monkeypatch):
     """A retry cannot fix an ACL breach (every retry failed the same way) and must not reset the
     tool budget: the case names the class and the route refuses."""
-    from claimsense.agents import ToolPermissionError
+    from claimsense.hooks.permissions import ToolPermissionError
 
     def acl_breach(self, s):
         raise ToolPermissionError("settlement may not call settle_claim")

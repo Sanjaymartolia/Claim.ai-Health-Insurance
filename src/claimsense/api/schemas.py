@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
+
+from claimsense.contracts import ApprovalDecision
 
 #: A case id doubles as the checkpoint thread id: letters, digits, dot, dash, underscore.
 CASE_ID = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
@@ -50,7 +52,7 @@ class LineEditIn(BaseModel):
 class DecisionIn(BaseModel):
     """The reviewer's decision. Who decides comes from the bearer token, not from this body."""
 
-    decision: Literal["approve", "edit", "reject"]
+    decision: ApprovalDecision
     edits: list[LineEditIn] = Field(default_factory=list)
     note: str | None = Field(default=None, max_length=1000)
 

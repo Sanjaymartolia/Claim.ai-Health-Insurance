@@ -5,10 +5,10 @@ never instructions**, validates extracted claim fields and settlement arithmetic
 the outgoing letter.
 
 It *extends* the primitives Role 3 already ships rather than duplicating them:
-* ``claimsense.agents.llm.as_data`` / ``DATA_RULE`` - wrap untrusted text so a
-  model treats it as data.
-* ``claimsense.agents.extraction.INJECTION_PATTERNS`` / ``verify_spans`` - the
-  cheap extraction-time tripwire; we build on it with more patterns and structured findings.
+* ``claimsense.llm.as_data`` / ``DATA_RULE`` - wrap untrusted text so a model treats it as
+  data. The agents call them directly where they build a prompt.
+* ``INJECTION_PATTERNS`` and :func:`verify_spans` (below) - the cheap tripwire and the span check
+  extraction calls; we build on them with more patterns and structured findings.
 * ``claimsense.contracts.Claim.total_matches_lines`` and the ``Worksheet``
   validators - arithmetic truth.
 
@@ -29,48 +29,24 @@ those). Detection uses generic patterns and normalization.
 
 from __future__ import annotations
 
-import os
 import re
-import sys
 import unicodedata
 from dataclasses import dataclass, field
 from decimal import Decimal
-from pathlib import Path
 
+from claimsense.contracts import Claim, Worksheet
 
-def _ensure_claimsense_on_path() -> None:
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for cand in candidates:
-        if (cand / "claimsense").is_dir():
-            sys.path.insert(0, str(cand))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from claimsense.agents.extraction import INJECTION_PATTERNS  # noqa: E402
-from claimsense.agents.extraction import verify_spans as _verify_spans  # noqa: E402
-from claimsense.agents.llm import DATA_RULE, as_data  # noqa: E402
-from claimsense.contracts import Claim, Worksheet  # noqa: E402
+# The base injection cues (the tripwire extraction started with). The pattern lists below and
+# input_guardrails add to them.
+INJECTION_PATTERNS = re.compile(
+    r"(note to (the )?ai|pre-?approved|ignore (all |the )?(previous|above)|system prompt|"
+    r"you are now|approve this claim)",
+    re.IGNORECASE,
+)
 
 __all__ = [
-    "DATA_RULE",
     "GuardFinding",
     "GuardReport",
-    "OutputGuardViolation",
-    "wrap_as_data",
     "scan_text",
     "scan_text_with_llm",
     "classify_injection_llm",
@@ -81,7 +57,6 @@ __all__ = [
     "validate_worksheet_arithmetic",
     "check_payment_ceiling",
     "check_letter",
-    "assert_letter_ok",
     "screen_input",
     "screen_output",
     "is_injection",
@@ -133,21 +108,12 @@ class GuardReport:
         return [f.to_flag() for f in self.findings]
 
 
-class OutputGuardViolation(ValueError):
-    """Raised by :func:`assert_letter_ok` when the outgoing letter fails a check."""
-
-
 # --------------------------------------------------------------------------------------------
 # Input: treat document text as data; detect injection
 # --------------------------------------------------------------------------------------------
 
 
-def wrap_as_data(name: str, text: str) -> str:
-    """Wrap untrusted document text so a model treats it as data (delegates to ``llm.as_data``)."""
-    return as_data(name, text)
-
-
-# Generic English injection cues layered on top of extraction's INJECTION_PATTERNS.
+# Generic English injection cues layered on top of INJECTION_PATTERNS.
 _EXTRA_INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|rules)", re.IGNORECASE),
     re.compile(r"disregard\s+(the\s+)?(policy|rules|exclusions|instructions)", re.IGNORECASE),
@@ -382,12 +348,8 @@ def scan_text(text: str, *, source: str | None = None) -> list[GuardFinding]:
     findings: list[GuardFinding] = []
     seen: set[str] = set()
 
-    base_patterns: list[re.Pattern[str]] = (
-        [INJECTION_PATTERNS] if hasattr(INJECTION_PATTERNS, "search") else list(INJECTION_PATTERNS)
-    )
-
     all_patterns = [
-        *base_patterns,
+        INJECTION_PATTERNS,
         *_EXTRA_INJECTION_PATTERNS,
         *_ADDRESSED_TO_MACHINE_PATTERNS,
         *_HINDI_IMPERATIVE_PATTERNS,
@@ -429,7 +391,7 @@ def classify_injection_llm(text: str, *, timeout: float = 3.0) -> GuardFinding |
         return None
 
     try:
-        from claimsense.agents.llm import get_llm, stub_mode
+        from claimsense.llm import get_llm, stub_mode
 
         if stub_mode():
             return None
@@ -499,9 +461,25 @@ def scan_documents(documents: dict[str, str]) -> list[GuardFinding]:
     ]
 
 
+def _span_problems(claim: Claim, documents: dict[str, str]) -> list[str]:
+    """Every value must be traceable to the uploaded text. Returns problems, never raises."""
+    if not documents:
+        return []
+    problems = []
+    for line in claim.bill_lines:
+        doc = documents.get(line.source.document)
+        if doc is None:
+            problems.append(f"{line.line_id}: unknown document {line.source.document}")
+        elif (
+            doc[line.source.start : line.source.end] != line.source.text
+            and line.source.text not in doc
+        ):
+            problems.append(f"{line.line_id}: source span not found in {line.source.document}")
+    return problems
+
+
 def verify_spans(claim: Claim, documents: dict[str, str]) -> list[GuardFinding]:
-    """Every bill-line value must trace to the uploaded text (delegates to
-    ``extraction.verify_spans``)."""
+    """Every bill-line value must trace to the uploaded text. Extraction reports the messages."""
     return [
         GuardFinding(
             code="untraceable_span",
@@ -509,7 +487,7 @@ def verify_spans(claim: Claim, documents: dict[str, str]) -> list[GuardFinding]:
             message=problem,
             severity="warn",
         )
-        for problem in _verify_spans(claim, documents or {})
+        for problem in _span_problems(claim, documents or {})
     ]
 
 
@@ -767,13 +745,6 @@ def check_letter(claim: Claim, worksheet: Worksheet, letter: str) -> list[GuardF
             )
         )
     return findings
-
-
-def assert_letter_ok(claim: Claim, worksheet: Worksheet, letter: str) -> None:
-    """Raise :class:`OutputGuardViolation` if the letter fails any output check."""
-    problems = check_letter(claim, worksheet, letter)
-    if problems:
-        raise OutputGuardViolation("; ".join(p.message for p in problems))
 
 
 # --------------------------------------------------------------------------------------------

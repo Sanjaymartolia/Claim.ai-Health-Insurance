@@ -7,8 +7,8 @@ import json
 
 import pytest
 
+from claimsense import clauses as C
 from claimsense.agents import Team
-from claimsense.agents import clauses as C
 from claimsense.contracts import ApprovalDecision, LessonStatus
 from claimsense.graph import LocalRunner
 from claimsense.reflexion import (

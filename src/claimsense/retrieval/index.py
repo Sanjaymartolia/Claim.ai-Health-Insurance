@@ -13,10 +13,10 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from claimsense.config import load_config
+from claimsense.config import load_config, repo_root
 from claimsense.retrieval.search import Embedder, HybridRetriever, Reranker
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = repo_root()
 DEFAULT_KB = REPO_ROOT / "data/knowledge_base/policy_knowledge_base.jsonl"
 DEFAULT_INDEX_DIR = REPO_ROOT / "chroma-data"
 COLLECTION = "policy_clauses"

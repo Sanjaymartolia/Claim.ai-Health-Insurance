@@ -86,45 +86,13 @@ from __future__ import annotations
 import functools
 import logging
 import os
-import sys
 import threading
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-
-# --------------------------------------------------------------------------------------------
-# Make the repository's ``claimsense`` package importable when this file is run from outside the
-# installed package (as the standalone Role 4 deliverable). It is a no-op once the module lives at
-# ``src/claimsense/mcp_servers/policy_kb.py``, because ``import claimsense`` then succeeds first.
-# Override the search root with CLAIMSENSE_SRC=/abs/path/to/ClaimSense-Insurance/src.
-# --------------------------------------------------------------------------------------------
-def _ensure_claimsense_on_path() -> None:
-    try:
-        import claimsense  # noqa: F401
-
-        return
-    except ModuleNotFoundError:
-        pass
-    env = os.environ.get("CLAIMSENSE_SRC")
-    here = Path(__file__).resolve()
-    candidates = [Path(env)] if env else []
-    candidates += [
-        here.parent.parent / "ClaimSense-Insurance" / "src",
-        here.parent / "ClaimSense-Insurance" / "src",
-    ]
-    for cand in candidates:
-        if (cand / "claimsense").is_dir():
-            sys.path.insert(0, str(cand))
-            return
-
-
-_ensure_claimsense_on_path()
-
-from pydantic import BaseModel  # noqa: E402
-
-from claimsense.contracts import Clause, RetrievedPassage  # noqa: E402
+from claimsense.contracts import Clause, RetrievedPassage
+from claimsense.mcp_servers.errors import ToolError
 
 if TYPE_CHECKING:  # import only for type checking; the real import is lazy (optional heavy deps)
     from claimsense.retrieval.search import FullClause, HybridRetriever, SearchHit
@@ -169,14 +137,6 @@ def _configured_effective_date() -> date:
         return date.fromisoformat(raw.strip())
     except ValueError:
         return UNKNOWN_EFFECTIVE_DATE
-
-
-class ToolError(BaseModel):
-    """Structured error returned at the MCP boundary instead of raising to an agent."""
-
-    error: str
-    code: str = "policy_kb_error"
-    retryable: bool = False
 
 
 # --------------------------------------------------------------------------------------------
@@ -364,7 +324,7 @@ def _tool_policy_search(query: str, category: str | None = None, k: int = 5):
     except (FileNotFoundError, ImportError) as exc:
         return ToolError(error=str(exc), code="kb_unavailable", retryable=False)
     except Exception as exc:  # defensive: an agent must never see a raw crash
-        return ToolError(error=f"policy search failed: {exc}")
+        return ToolError(error=f"policy search failed: {exc}", code="policy_kb_error")
     if not results:
         return ToolError(error="no matching clause", code="no_match")
     return results
@@ -383,7 +343,7 @@ def _tool_get_clause(clause_id: str):
     except (FileNotFoundError, ImportError) as exc:
         return ToolError(error=str(exc), code="kb_unavailable", retryable=False)
     except Exception as exc:  # defensive: an agent must never see a raw crash
-        return ToolError(error=f"get_clause failed: {exc}")
+        return ToolError(error=f"get_clause failed: {exc}", code="policy_kb_error")
     if clause is None:
         return ToolError(
             error=f"clause {clause_id!r} not found in policy wording", code="unknown_clause"

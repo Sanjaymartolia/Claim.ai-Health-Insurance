@@ -111,9 +111,11 @@ def test_budgets_are_read_from_the_checked_in_config(monkeypatch):
 
     monkeypatch.delenv("CLAIMSENSE_CONFIG", raising=False)
     monkeypatch.delenv("CLAIMSENSE_REPO", raising=False)
-    H._budgets_config.cache_clear()
+    monkeypatch.delenv("CLAIMSENSE_MAX_TOOL_CALLS", raising=False)
+    monkeypatch.delenv("CLAIMSENSE_MAX_TOOL_CALLS_PER_LINE", raising=False)
     expected = yaml.safe_load(config_path().read_text(encoding="utf-8"))["budgets"]
-    assert H._budgets_config(H._config_path()) == expected
+    assert H.default_max_tool_calls_per_claim() == expected["max_tool_calls_per_claim"]
+    assert H.default_max_tool_calls_per_bill_line() == expected["max_tool_calls_per_bill_line"]
 
 
 def test_the_history_write_goes_through_the_settlement_belt(team):
@@ -127,7 +129,7 @@ def test_the_history_write_goes_through_the_settlement_belt(team):
 
 
 def test_only_the_settlement_agent_may_write_history(team):
-    from claimsense.agents import ToolPermissionError
+    from claimsense.hooks.permissions import ToolPermissionError
 
     with pytest.raises(ToolPermissionError):
         team.fraud.belt.call("record_history", claim=None)

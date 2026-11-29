@@ -114,7 +114,7 @@ def harmful_lessons(report_json: Path) -> list[dict[str, Any]]:
 
 
 def learn(args: argparse.Namespace, cfg: dict[str, Any]) -> int:
-    from claimsense.agents.llm import stub_mode
+    from claimsense.llm import stub_mode
     from claimsense.reflexion import loop
 
     argv = [

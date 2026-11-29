@@ -596,10 +596,10 @@ def process_output_pipeline(
 
 
 def _get_judge_llm():
-    """The grounding judge, from `agents.llm.get_llm("judge")`. None in stub mode. No model ID is
+    """The grounding judge, from `llm.get_llm("judge")`. None in stub mode. No model ID is
     written here: the old code hard-coded one, against the project rule (config/models.yaml)."""
     try:
-        from claimsense.agents.llm import get_llm
+        from claimsense.llm import get_llm
 
         return get_llm("judge")
     except Exception as exc:  # noqa: BLE001 - no judge means no grounding check, logged

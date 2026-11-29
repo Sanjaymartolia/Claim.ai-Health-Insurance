@@ -31,16 +31,14 @@ from typing import Any
 
 
 def pins_file() -> Path:
-    """Where the reviewed pins are: $CLAIMSENSE_TOOL_PINS, else config/tool_pins.json in the
-    working directory (a container runs from its app folder), else in this source checkout. A
-    non-editable install puts this module in site-packages, where the checkout path is wrong."""
+    """Where the reviewed pins are: $CLAIMSENSE_TOOL_PINS, else config/tool_pins.json under the
+    repository root (`claimsense.config.repo_root`, which also covers a container's app folder)."""
     override = os.environ.get("CLAIMSENSE_TOOL_PINS")
     if override:
         return Path(override)
-    cwd = Path.cwd() / "config" / "tool_pins.json"
-    return (
-        cwd if cwd.exists() else Path(__file__).resolve().parents[3] / "config" / "tool_pins.json"
-    )
+    from claimsense.config import repo_root
+
+    return repo_root() / "config" / "tool_pins.json"
 
 
 class ToolPinError(PermissionError):

@@ -12,7 +12,7 @@ Usage (from repo root):
     python scripts/run_one.py <claim_id> --playbook docs/experiments/reflexion/run-03/playbook.json
     python scripts/run_one.py <claim_id> --reviewer console --edits-out runs/edits.jsonl
 
-Agents use OpenRouter models (agents/llm.py). Tools are stubs (make_stub_services) by default.
+Agents use OpenRouter models (llm.py). Tools are stubs (make_stub_services) by default.
 --real-tools uses agents/services.real_services() and signs approvals into the claims-db approval
 store that settle_claim verifies against. It needs CLAIMSENSE_APPROVAL_SECRET set, the policy
 seeded (python -m claimsense.mcp_servers.seed_dev_policies) and the policy index built.
@@ -194,8 +194,7 @@ def main() -> None:
 
     from langgraph.types import Command
 
-    from claimsense.agents import PolicyInfo, Team, make_stub_services
-    from claimsense.agents.llm import get_llm
+    from claimsense.agents import Team, make_stub_services
     from claimsense.agents.services import real_services
     from claimsense.graph.build import (
         build_graph,
@@ -204,11 +203,13 @@ def main() -> None:
         sqlite_checkpointer,
     )
     from claimsense.graph.state import initial_state
+    from claimsense.llm import get_llm
+    from claimsense.mcp_servers.records import PolicyInfo
     from claimsense.reflexion import Playbook, edits_from_state, write_edits
 
     llm = get_llm("coverage")
     if llm is None:
-        sys.exit("get_llm() returned None: still in stub mode. Check agents/llm.py.")
+        sys.exit("get_llm() returned None: still in stub mode. Check llm.py.")
     print(f"LLM mode ON  (coverage model: {getattr(llm, 'model_name', '?')})")
 
     # T46: only a frozen, unchanged playbook may reach a claim run; the graph never writes lessons.

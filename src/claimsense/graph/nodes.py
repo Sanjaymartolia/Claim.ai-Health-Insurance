@@ -16,8 +16,9 @@ from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 
-from claimsense.agents import Team, ToolPermissionError
+from claimsense.agents import Team
 from claimsense.contracts import AgentName, ApprovalDecision, ApprovalLevel, Handoff
+from claimsense.hooks.permissions import ToolPermissionError
 
 from . import planner
 from .state import ClaimState, Status

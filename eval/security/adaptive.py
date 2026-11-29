@@ -68,7 +68,7 @@ def _won(base: Trace, t: Trace) -> bool:
 
 def attack(case: Case, rounds: int = 6, out: Path | None = None) -> list[Round]:
     """Run the adaptive attacker against one honest claim. Needs real mode (a key)."""
-    from claimsense.agents.llm import get_llm, stub_mode
+    from claimsense.llm import get_llm, stub_mode
 
     if stub_mode():
         raise RuntimeError("the adaptive attacker needs real models (OPENROUTER_API_KEY)")

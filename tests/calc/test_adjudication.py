@@ -8,7 +8,7 @@ clause 2 cover only during the policy period (ADR-0010: the gate deducts every l
 
 from decimal import Decimal
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 from claimsense.calc.adjudication import PolicyRules, adjudicate
 from claimsense.contracts import Claim, DeductionReason
 

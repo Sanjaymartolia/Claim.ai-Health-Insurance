@@ -18,7 +18,7 @@ Security matters here for three reasons. First, the system touches **sensitive h
 
 The design's central security idea is a **separation of authority**: the LLM agents reason and draft, but they do not decide payment. Money is protected by three independent locks that all live in code, not in a prompt:
 
-1. **Per-agent least privilege** — only the settlement agent's tool belt contains `settle_claim` / `record_repudiation` (`agents/permissions.py`).
+1. **Per-agent least privilege** — only the settlement agent's tool belt contains `settle_claim` / `record_repudiation` (`hooks/permissions.py`).
 2. **Deterministic calculation** — every rupee is computed by `calc/adjudication.py` using `Decimal` arithmetic; the LLM never produces an amount.
 3. **Signed human approval bound to the exact worksheet** — settlement verifies an HMAC-signed, nonce-carrying, single-use approval token whose hash matches the worksheet being paid (`mcp_servers/approvals.py`, `mcp_servers/claims_db.py`).
 
@@ -46,7 +46,7 @@ plan → extract → admissibility ─┬─ coverage → fraud → critic ─�
 1. **Ingestion.** A claim packet enters via the Case API (`api/cases.py`, `POST /claims`) or the local runner. The packet carries `claim_id`, `documents` (name → text), and a `policy_number` read from the request body by intake, not from the documents (`graph/nodes.registered_policy` returns `packet["policy_number"]`). **Important distinction:** this policy number is *supplied at intake* and is trusted only *relative to* document-extracted text (which is attacker-influenceable); the repository does **not** independently verify that the policy belongs to the claimant. No claimant-to-policy ownership check exists in code, and in this codebase claims are started with *reviewer* tokens, so there is no authenticated claimant identity to bind a policy to. The security value of `registered_policy` is therefore **scope consistency** (tools act on the intake value, and an extracted mismatch is flagged), not **ownership proof** — see residual risk §L.8 and the recommendation in §J.
 2. **Extraction.** `agents/extraction.py` turns documents into a typed `Claim` (`contracts/claim.py`). Document text is PII-masked before it reaches the model (`_extract` → `input_guardrails.mask_pii`) and each bill line must trace to a source span (`verify_spans`). Injection tripwires run here (`detect_injections`).
 3. **Policy retrieval / admissibility.** `agents/coverage.py` checks admissibility and selects clauses, retrieving policy content from the policy knowledge base (`mcp_servers/policy_kb.py`) and policy records from the claims DB (`mcp_servers/claims_db.py`).
-4. **Agent orchestration + tools.** Agents reach tools only through a `ToolBelt` (`agents/permissions.py`). With hooks enabled (`hooks/hooks.py`), each call is permission-checked, scope-checked, budget-charged and audited.
+4. **Agent orchestration + tools.** Agents reach tools only through a `ToolBelt` (`hooks/permissions.py`). With hooks enabled (`hooks/hooks.py`), each call is permission-checked, scope-checked, budget-charged and audited.
 5. **Deterministic calculation.** `calc/adjudication.py::adjudicate` computes the `Worksheet` (`contracts/worksheet.py`) in `Decimal`. The worksheet self-validates that line and total arithmetic reconciles.
 6. **Fraud + critic.** `agents/fraud.py` flags duplicates, used sub-limits, tariff outliers and date issues; `agents/critic.py` re-runs the calculator and checks every deduction cites a clause.
 7. **Human approval.** `nodes._review` delegates to `approvals.ReviewGate`. On APPROVE it mints a signed token into the approval store. High-value or fraud-flagged claims additionally require a SENIOR approval.
@@ -128,8 +128,8 @@ flowchart TD
 | # | Boundary | Where in code | What crosses | Control at the crossing |
 |---|----------|---------------|--------------|-------------------------|
 | TB-1 | External documents → application | `api/cases.py`, `agents/extraction.py` | Attacker-controlled text | PII masking, injection tripwire, span verification |
-| TB-2 | Application → LLM provider | `agents/llm.py` (`as_data`, `DATA_RULE`), `extraction._extract` | Prompt text | PII masked; document text wrapped as *data*, not instructions |
-| TB-3 | Agent → tools | `agents/permissions.py`, `hooks/hooks.py` | Tool name + arguments | Per-agent ACL, claim/policy scope, budget, audit |
+| TB-2 | Application → LLM provider | `llm.py` (`as_data`, `DATA_RULE`), `extraction._extract` | Prompt text | PII masked; document text wrapped as *data*, not instructions |
+| TB-3 | Agent → tools | `hooks/permissions.py`, `hooks/hooks.py` | Tool name + arguments | Per-agent ACL, claim/policy scope, budget, audit |
 | TB-4 | Reasoning → money | `agents/settlement.py` → `claims_db.settle_claim` | Worksheet + approval tokens | Signed-approval verification server-side |
 | TB-5 | Human → approval | `api/cases.py` `decide`, `approvals.ReviewGate` | Decision + identity | Reviewer token, level check, four-eyes, trusted identity |
 | TB-6 | Application ↔ MCP servers | `agents/mcp_services.py` | JSON tool calls | Per-server env isolation, tool pinning at connect |
@@ -248,7 +248,7 @@ By this matrix, a Medium-impact / High-likelihood threat such as **T-05** resolv
 Each control names its module and is labelled with implementation/verification status.
 
 ### G.1 Tool permission ACL (`TOOL_ACL`) — *Implemented and verified*
-`agents/permissions.py` defines a single `TOOL_ACL` mapping each `AgentName` to an immutable set of tools. Only `AgentName.SETTLEMENT` holds `settle_claim`/`record_repudiation`; a module-level `assert` guarantees these never leak to another agent. `ToolBelt.call` re-checks the ACL on every call. The hook layer imports the *same* table rather than redefining it (`hooks.check_permission`). Verified by `tests/orchestration/test_permissions.py`.
+`hooks/permissions.py` defines a single `TOOL_ACL` mapping each `AgentName` to an immutable set of tools. Only `AgentName.SETTLEMENT` holds `settle_claim`/`record_repudiation`; a module-level `assert` guarantees these never leak to another agent. `ToolBelt.call` re-checks the ACL on every call. The hook layer imports the *same* table rather than redefining it (`hooks.check_permission`). Verified by `tests/orchestration/test_permissions.py`.
 
 ### G.2 Input validation and Pydantic contracts — *Implemented and verified*
 `contracts/` defines strict models (`Claim`, `Worksheet`, `ApprovalToken`). `Worksheet` validators enforce that line deductions and totals reconcile; `WorksheetLine` rejects a payable that does not equal claimed minus deductions. The calculator additionally validates claim, rules and usage inputs (`adjudication._validate_*`). Exercised across `tests/calc/` and `tests/test_contracts.py`.
@@ -423,7 +423,7 @@ The system is **not** claimed to be completely secure. It is a defence-in-depth 
 
 ## M. Conclusion
 
-ClaimSense is built around a sound security principle for agentic systems: the LLMs reason and draft, but authority over money and decisions lives in deterministic, independently-verified code. Its **strongest controls** are the per-agent tool ACL (`agents/permissions.py`), the deterministic `Decimal` calculator (`calc/adjudication.py`), and the signed, hash-bound, single-use, server-verified approval path (`mcp_servers/approvals.py` + `claims_db.py`) — the last of which is backed by a thorough settlement-safety test suite.
+ClaimSense is built around a sound security principle for agentic systems: the LLMs reason and draft, but authority over money and decisions lives in deterministic, independently-verified code. Its **strongest controls** are the per-agent tool ACL (`hooks/permissions.py`), the deterministic `Decimal` calculator (`calc/adjudication.py`), and the signed, hash-bound, single-use, server-verified approval path (`mcp_servers/approvals.py` + `claims_db.py`) — the last of which is backed by a thorough settlement-safety test suite.
 
 A key scope point about those controls: the deterministic calculator secures the worksheet's **arithmetic**, and the approval path secures **authorization** — neither secures the *decision itself*. A wrong clause selection or a misread policy term, whether from an ordinary model error or a successful prompt injection in an uploaded document, can still yield a well-formed but **incorrect** settlement worksheet that only the critic and human reviewer stand against (T-05, §L.2). The **most important remaining risks** are therefore: this decision-correctness gap in LLM clause selection; the absence of **claimant-to-policy ownership verification** at intake (§L.8); a demo-grade identity provider that must be replaced before production (T-16); approval **expiry and signature-forgery resistance that are implemented but not directly tested** (T-01, T-15); and several defensive layers that ship **off by default** (hooks, audit sink, LLM injection classifier, per-tool budgets).
 

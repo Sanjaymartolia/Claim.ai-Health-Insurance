@@ -1,4 +1,5 @@
-"""Clause ids the agents refer to by name.
+"""Clause ids of the policy wording, for every layer that refers to a clause by name: the
+calculator (deduction reasons), the agents, the graph and the learning loop. Layer 0 (ADR-0017).
 
 Taken from data/knowledge_base/policy_knowledge_base.jsonl (New India Arogya Sanjeevani,
 UIN NIAHLIP25044V022425). TODO(day 1): confirm each id with the Domain lead / clause_review.xlsx,

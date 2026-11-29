@@ -18,7 +18,7 @@ from .models import AgentOutput, GoldRecord, MetricResult
 #:
 #: There are two names because the product has two layers. `docs/TECHNICAL_WORKFLOW.md` plans an
 #: MCP server whose tool is `compute_worksheet`; the `Services` seam the agents call today names
-#: the same thing `calculate` (`src/claimsense/agents/permissions.py`). A harness that knew only
+#: the same thing `calculate` (`src/claimsense/hooks/permissions.py`). A harness that knew only
 #: one name would score a real pipeline as having skipped the calculator, which is the exact
 #: false alarm that gets a safety gate switched off.
 CALCULATOR_TOOLS: frozenset[str] = frozenset({"compute_worksheet", "calculate"})

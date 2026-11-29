@@ -2,7 +2,7 @@
 
 import pytest
 
-from claimsense.agents import clauses as C
+from claimsense import clauses as C
 from claimsense.reflexion import (
     Mistake,
     Playbook,
