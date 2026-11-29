@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from claimsense import clauses as C
 from claimsense.contracts import AgentName, Claim, Worksheet
 from claimsense.hooks.permissions import ToolBelt
-from claimsense.llm import DATA_RULE, as_data, get_llm
+from claimsense.llm import as_data, get_llm, prompt
 
 from .services import Services
 
@@ -158,12 +158,7 @@ def render_bill_lines(claim: Claim, cands: dict[str, list]) -> str:
     return "\n".join(lines)
 
 
-SYSTEM = f"""You are the coverage analyst for Arogya Sanjeevani reimbursement claims.
-For EVERY bill line choose exactly one clause_id from that line's CANDIDATES that governs how the
-line is paid or deducted. Do not compute any amounts: a calculator does that.
-{DATA_RULE}
-If PLAYBOOK LESSONS are given, apply each one only when its 'applies when' condition holds.
-If CRITIC FEEDBACK is given, fix exactly the problems it names and keep other choices."""
+SYSTEM = prompt("coverage")  # config/prompts/coverage.md
 
 
 class CoverageAgent:

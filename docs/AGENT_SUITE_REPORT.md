@@ -348,7 +348,7 @@ Fixed and kept as regression tests:
 | `ModuleNotFoundError: No module named 'claimsense'` or `'eval'` | venv not active, or project not installed, or wrong folder | Steps 1, 3 and 4 |
 | `.venv\Scripts\Activate.ps1 cannot be loaded` | PowerShell execution policy | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` |
 | no `card.png` in the run folder | matplotlib not installed | `pip install matplotlib` |
-| `JudgeUnavailableError` | `--judge` without a key or without the `agents` extra | add the key to `.env`, install `agents`, or drop `--judge` |
+| `JudgeUnavailableError` | `--judge` without a key in the environment or without the `agents` extra | set `OPENROUTER_API_KEY` in the shell (a VS Code terminal loads it from `.env`; the judge never reads `.env` itself), install `agents`, or drop `--judge` |
 | exit code 1 | the gate failed | expected today (Section 5) |
 
 ---

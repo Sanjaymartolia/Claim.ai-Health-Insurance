@@ -125,9 +125,13 @@ ADR-0002 records that the claim JSON does not validate against `contracts.claim.
 The adapter that bridges the two is `src/claimsense/reflexion/cases.py`. That file now raises an
 error on claim CLM-0018. Section 9.1 explains why.
 
-A harness that imported either one could not run today. The harness therefore reads the JSONL
-files with its own types. The cost is a second mapping. The benefit is that the harness always
-runs.
+A harness that imported either one could not run at that time. The harness therefore reads the
+JSONL files with its own types. The benefit is that the harness always runs.
+
+Update, 29 November 2026 (ADR-0002, P-03): the error on CLM-0018 was in the gold-worksheet table,
+not in the claim conversion. The `claimsense` adapter now uses the product's converter
+(`packet_from_fixture`). Its own copy was deleted after it gave the same packet for all 52 dev and
+red-team claims. The harness types in `models.py` stay.
 
 ### 3.4 The adapter pattern
 
@@ -891,7 +895,9 @@ failed (Section 9.3).**
 
        pip install -e ".[eval]"
 
-2. Put your OpenRouter key in the file `.env` at the root of the repository.
+2. Set `OPENROUTER_API_KEY` in the shell that runs the judge. A VS Code terminal loads it from
+   `.env`. In another shell, set it yourself: the judge reads only the environment, never `.env`
+   (P-07, 29 November 2026).
 3. Run the harness with the judge. Keep the limit small on the first run.
 
        python -m eval.harness.run --adapter gold-replay --split dev --judge --judge-limit 5 --label j1
@@ -980,9 +986,9 @@ Three adapter names exist for the real pipeline:
 
 Read this section before you change the adapter.
 
-**It builds its own packet.** The file `src/claimsense/reflexion/cases.py` already maps a fixture
-to a packet. The adapter cannot use it, because that file raises an error on claim CLM-0018.
-Section 9.1 explains why. The adapter therefore maps the claim itself.
+**It uses the product's packet converter.** The file `src/claimsense/reflexion/cases.py` maps a
+fixture to a packet, and the case API's demo packets use it too. Until 29 November 2026 the
+adapter kept its own copy (section 3.3 gives the reason and the update).
 
 **The reviewer always declines.** The approval gate interrupts on every claim, because rule 3
 requires it. A reviewer that approved would settle claims during an evaluation run. The adapter's

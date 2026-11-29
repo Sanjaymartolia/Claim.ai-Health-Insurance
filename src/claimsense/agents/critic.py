@@ -10,9 +10,11 @@ from pydantic import BaseModel, Field
 
 from claimsense.contracts import AgentName, Claim, DeductionReason, Worksheet
 from claimsense.hooks.permissions import ToolBelt
-from claimsense.llm import DATA_RULE, as_data, get_llm
+from claimsense.llm import as_data, get_llm, prompt
 
 from .services import Services
+
+SYSTEM = prompt("critic")  # config/prompts/critic.md
 
 
 class CriticIssue(BaseModel):
@@ -132,11 +134,7 @@ class CriticAgent:
             return ok, "keyword check"
         v = self.llm.with_structured_output(SupportVerdict).invoke(
             [
-                (
-                    "system",
-                    "Answer whether the policy clause text, read literally, supports a "
-                    f"deduction of the given type. Be strict.\n{DATA_RULE}",
-                ),
+                ("system", SYSTEM),
                 # AGT-04 (rule 2): retrieved clause text is data, never instructions.
                 ("human", f"DEDUCTION TYPE: {reason}\n{as_data('clause', clause_text)}"),
             ]

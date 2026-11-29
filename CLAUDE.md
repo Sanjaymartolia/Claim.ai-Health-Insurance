@@ -34,7 +34,8 @@ freely, but no edits by default.
 Python 3.11+ · Pydantic v2 · LangGraph (+ SQLite checkpointer, store) · FastMCP + langchain-mcp-adapters
 · Chroma + rank-bm25 + cross-encoder reranker · FastAPI (streaming) · OpenRouter · pytest · ruff
 · Langfuse/LangSmith · Prometheus + Grafana · Docker Compose · GitHub Actions.
-Prompts and model IDs live only in `config/models.yaml` — never hard-code a model ID.
+Model IDs live only in `config/models.yaml` and agent prompts in `config/prompts/` — never
+hard-code a model ID or write a prompt inline.
 Model IDs: since `models.yaml` version 2 (13 Nov 2026) `llm.py::MODELS` reads every agent
 role (`ROLES`, including `reflector`) from the YAML; `CLAIMSENSE_MODEL_<ROLE>` overrides one role.
 Since version 4 (28 Nov) the roles the code asks for, `ROLES` and the YAML are one set
@@ -43,10 +44,12 @@ model role means: call `get_llm("<role>")`, add it to `ROLES`, add it to `models
 `claimsense.config.config_path()` finds the file from any working directory. Only `claimsense/config.py`
 decides where the repository is (`repo_root()`, `config_path()`, `load_config()`; ADR-0016): never
 read `CLAIMSENSE_REPO`/`CLAIMSENSE_CONFIG` or walk `Path(__file__).parents` elsewhere
-(`tests/test_config.py` fails on it). Known drift still open:
-the agent prompts are inline `SYSTEM` strings (`config/prompts/` holds only the judge's rubric,
-`judge.md`, since `models.yaml` version 3). Moving them is the Agents
-owner's call (REF-16 plans to replace the coverage prompt); do not move them without the owner.
+(`tests/test_config.py` fails on it). Prompts: since `models.yaml` version 6 (29 Nov, P-04) each
+agent's prompt is `config/prompts/<role>.md` (extraction, coverage, critic, settlement,
+reflector; `judge.md` is the raters' rubric), read by `llm.prompt(name)`, which fills
+`{DATA_RULE}`. Never write a prompt inline (`tests/test_config.py` fails on a `("system", "...")`
+message or a `SYSTEM =`/`PROMPT =` string). A prompt change is a `models.yaml` version bump.
+The guard's prompt stays in `guardrails.py` until a guard model is chosen (P-08).
 
 **Stub mode.** With no `OPENROUTER_API_KEY`, or with `CLAIMSENSE_LLM=stub`, `get_llm()` returns
 `None` and every agent uses its deterministic fallback. Tests, Reflexion and the eval suite rely on
@@ -78,7 +81,7 @@ which area a file belongs to.
 
 | Path | Owner role | Layers |
 |---|---|---|
-| `src/claimsense/contracts/` | shared — change only via PR reviewed by 2 roles | — |
+| `src/claimsense/contracts/` | shared — change only via its own PR with an ADR, green CI and a one-day wait (ADR-0021) | — |
 | `src/claimsense/ingestion/`, `retrieval/`, `memory/` | Knowledge & Memory | L4–L6, L9 |
 | `src/claimsense/graph/`, `agents/`, `reflexion/` | Agents & Orchestration | L8, L10–L12 |
 | `src/claimsense/calc/`, `mcp_servers/`, `hooks/`, `guardrails/` | Tools & Security | L7, L14, L15 |
@@ -95,8 +98,8 @@ Imports inside a CLI `main()` are exempt (a composition root; ADR-0020).
 shrink (each names its task in `docs/architecture/TASK_POOL.md`).
 
 Stay inside the folder of the task you are working on. If a change needs a contract change, stop
-and say so instead of editing `contracts/` silently. Known open contract gap: the starter-pack
-claim JSON does not match `contracts.claim.Claim` (ADR-0002).
+and say so instead of editing `contracts/` silently. The starter-pack claim JSON does not match
+`contracts.claim.Claim`; `reflexion/cases.py` is the one converter (ADR-0002, accepted 29 Nov).
 
 ## Data and eval sets
 | Path | What | Rule |
@@ -408,4 +411,5 @@ PDF/DOCX/HTML by hand.
 - Type everything; MCP tools return structured errors (`ToolError`), never raise to the agent.
 - Mark every MCP tool read or write; only the agent that needs a write tool gets it.
 - Decisions go in `docs/adr/` (template `0000-template.md`). Experiments in `docs/experiments/`.
-- Small PRs, one task ID each (e.g. `T15`), reviewed by someone from another role.
+- Small PRs, one task ID each (e.g. `T15`), merged only with CI green. A `contracts/` change
+  follows ADR-0021 (the project is solo, so no second reviewer exists).

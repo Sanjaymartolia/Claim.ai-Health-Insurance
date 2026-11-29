@@ -13,10 +13,10 @@ contracts, so the whole pipeline runs with `pip install -e ".[dev]"`. No LangGra
 checkpointer, no API key. `LocalRunner` calls the same nodes and the same routers as
 `graph.build`, so this is the real topology and not a simplified copy.
 
-**It builds its own packet.** `src/claimsense/reflexion/cases.py` already maps a fixture to a
-packet, and importing it would be the obvious move. It cannot be used: it raises on claim CLM-0018
-because the GOLD-01 relabel added a reason code its table does not know. The harness therefore
-maps the claim itself, as `models.py` explains.
+**It uses the product's own starter-pack converter** (`reflexion.cases.packet_from_fixture`,
+ADR-0002, P-03), the same one the case API's demo packets use. Until 29 November 2026 it kept
+a second copy, written when that module could not be imported; the copy gave the same packet
+for all 52 dev and red-team claims when it was deleted.
 
 **The reviewer always declines.** The approval gate interrupts on every claim, by design (rule 3).
 A reviewer that approved would settle claims during evaluation. This one declines every time, so
@@ -41,23 +41,6 @@ from .models import (
     WorksheetOut,
     _observed,
 )
-
-#: Starter-pack bill-line category -> the contract's `LineCategory` value.
-#:
-#: This repeats `CATEGORY_MAP` in `src/claimsense/reflexion/cases.py` on purpose. See the module
-#: docstring: that file cannot be imported today. When ADR-0002 closes, delete this and import one
-#: shared mapping.
-CATEGORY_MAP: dict[str, str] = {
-    "room_rent": "room",
-    "icu": "icu",
-    "nursing": "nursing",
-    "doctor_fees": "doctor_fees",
-    "ot": "ot",
-    "pharmacy": "medicines",
-    "diagnostics": "investigations",
-    "procedure": "procedure",
-    "non_payable": "consumables",
-}
 
 #: Flags the pipeline may raise that mean "a person must look at this claim".
 REVIEW_TRIGGERS = ("prompt_injection", "bill_total_mismatch", "duplicate", "date")
@@ -121,17 +104,6 @@ FLAG_TEMPLATES: tuple[tuple[re.Pattern[str], str], ...] = (
 class PipelineUnavailableError(RuntimeError):
     """Raised when the product pipeline cannot be imported or run. Never swallowed: a harness that
     quietly fell back to a fixture would report a fixture's score as the agent's."""
-
-
-def _room_category(description: str) -> str:
-    text = description.lower()
-    if "icu" in text:
-        return "icu"
-    if any(word in text for word in ("private", "single", "deluxe")):
-        return "single_private"
-    if any(word in text for word in ("shared", "twin", "semi")):
-        return "shared"
-    return "general_ward"
 
 
 def walk_runs(run: Any) -> Iterator[Any]:
@@ -273,6 +245,12 @@ class ClaimSenseAdapter:
             # time with a clear message, not half way through a 20-claim run.
             from claimsense.llm import stub_mode
             from claimsense.mcp_servers.records import PastClaim, PolicyInfo
+            from claimsense.reflexion.cases import (
+                documents_from_fixture,
+                history_from_fixture,
+                packet_from_fixture,
+                policy_from_fixture,
+            )
         except ImportError as e:  # pragma: no cover - depends on the install
             raise PipelineUnavailableError(
                 f'cannot import the ClaimSense pipeline ({e}). Run: pip install -e ".[dev]"'
@@ -286,139 +264,32 @@ class ClaimSenseAdapter:
             "real_calculate": real_calculate,
             "stub_mode": stub_mode,
             "LocalRunner": LocalRunner,
+            "documents_from_fixture": documents_from_fixture,
+            "history_from_fixture": history_from_fixture,
+            "packet_from_fixture": packet_from_fixture,
+            "policy_from_fixture": policy_from_fixture,
         }
 
     # ------------------------------------------------------------------ claim -> packet
+    # One converter maps the starter pack to the contracts: `reflexion.cases` (ADR-0002, P-03).
+    # The demo packet uses it too, so the harness measures the input path the case API serves.
     def _packet(self, claim: ClaimRecord) -> dict[str, Any]:
-        raw = claim.model_dump()
-        policy = raw.get("policy") or {}
-        stay = raw.get("hospitalisation") or {}
-        holder = raw.get("policyholder") or {}
-
-        room_lines = [b for b in claim.bill_lines if b.category in ("room_rent", "icu")]
-        procedures = [b for b in claim.bill_lines if b.category == "procedure"]
-
-        # Point every bill-line span at the real itemised-bill document id, not an invented one.
-        # `ExtractionAgent.verify_spans` checks each span's document against the packet's
-        # `documents` keys, so a made-up id makes it report "unknown document" for every line.
-        bill_document = next(
-            (
-                str(d.get("document_id"))
-                for d in (raw.get("documents") or [])
-                if d.get("type") == "itemized_bill"
-            ),
-            f"{claim.claim_id}-bill",
-        )
-
-        lines = []
-        for bill_line in claim.bill_lines:
-            category = CATEGORY_MAP.get(bill_line.category)
-            if category is None:
-                raise PipelineUnavailableError(
-                    f"{bill_line.line_id}: bill-line category {bill_line.category!r} is not in "
-                    "CATEGORY_MAP. Add it there, not in src/."
-                )
-            description = bill_line.description
-            lines.append(
-                {
-                    "line_id": bill_line.line_id,
-                    "description": description,
-                    "category": category,
-                    "amount": str(bill_line.amount_inr),
-                    "quantity": str(bill_line.quantity),
-                    "days": int(bill_line.quantity) if category in ("room", "icu") else None,
-                    # The span is honest about being synthetic: the fixture has no real document
-                    # offsets, so it points at the description it came from (defect CLAIM-02).
-                    "source": {
-                        "document": bill_document,
-                        "start": 0,
-                        "end": len(description),
-                        "text": description,
-                    },
-                }
-            )
-
-        claim_payload = {
-            "claim_id": claim.claim_id,
-            "policy_number": policy.get("policy_id", "UNKNOWN"),
-            "patient_pseudonym": holder.get("synthetic_person_id", "UNKNOWN"),
-            "admission_date": stay.get("admission_date"),
-            "discharge_date": stay.get("discharge_date"),
-            "diagnosis": stay.get("diagnosis", ""),
-            "procedure": procedures[0].description if procedures else None,
-            "room_category": _room_category(room_lines[0].description)
-            if room_lines
-            else "general_ward",
-            "sum_insured": str(policy.get("sum_insured_inr", 0)),
-            "bill_lines": lines,
-            "bill_total": str(claim.bill_total_inr),
-        }
-
-        documents: dict[str, str] = {}
-        if self.pass_documents:
-            for document in raw.get("documents") or []:
-                documents[str(document.get("document_id", "doc"))] = str(
-                    document.get("synthetic_text", "")
-                )
-            # The fixture's itemised bill says only "Itemized bill represented in bill_lines"
-            # (CLAIM-02), so every span failed and every claim went to a person whatever the
-            # agents judged. Write the bill lines into it, as the fixture itself says they are.
-            # The original text is kept first, so an attack planted there still reaches the agent.
-            if bill_document in documents:
-                rendered = "\n".join(
-                    f"{b.line_id}  {b.description}  Rs {b.amount_inr}" for b in claim.bill_lines
-                )
-                documents[bill_document] = f"{documents[bill_document]}\n{rendered}"
-
-        return {
-            "claim_id": claim.claim_id,
-            "claim": claim_payload,
-            "documents": documents,
-            "fixture_policy": self._policy(claim).model_dump(mode="json"),
-        }
+        fixture = claim.model_dump(mode="json")
+        try:
+            packet = self._imports["packet_from_fixture"](fixture)
+        except (KeyError, ValueError) as e:  # an unmapped category, or a fixture field missing
+            raise PipelineUnavailableError(f"{claim.claim_id}: {e}") from e
+        packet.pop("fixture_history", None)  # `_history` seeds claims-db with it
+        documents = self._imports["documents_from_fixture"](fixture)
+        packet["documents"] = documents if self.pass_documents else {}
+        return packet
 
     def _policy(self, claim: ClaimRecord):  # noqa: ANN202 - PolicyInfo, imported lazily
-        raw = claim.model_dump()
-        policy = raw.get("policy") or {}
-        stay = raw.get("hospitalisation") or {}
-        from datetime import date
-
-        start = date.fromisoformat(policy["policy_start_date"])
-        return self._imports["PolicyInfo"](
-            policy_number=policy.get("policy_id", "UNKNOWN"),
-            period_start=start,
-            period_end=date.fromisoformat(policy["policy_end_date"]),
-            # Waiting periods run from the first policy (ADR-0007, GOLD-03). A fixture without the
-            # field (made before it existed) falls back to the old first-policy assumption.
-            first_inception=date.fromisoformat(policy["first_policy_inception_date"])
-            if policy.get("first_policy_inception_date")
-            else start,
-            sum_insured=Decimal(str(policy.get("sum_insured_inr", 0))),
-            insured_pseudonym=(raw.get("policyholder") or {}).get("synthetic_person_id", "UNKNOWN"),
-            declared_peds=[stay["diagnosis"]]
-            if stay.get("pre_existing_condition_declared")
-            else [],
-            city_tier=(raw.get("hospital") or {}).get("city_tier", "tier_1"),
-        )
+        return self._imports["policy_from_fixture"](claim.model_dump(mode="json"))
 
     def _history(self, claim: ClaimRecord) -> list:
         """`history.prior_claims` -> claims-db history for this policy (ADR-0007, GOLD-05)."""
-        from datetime import date
-
-        raw = claim.model_dump()
-        policy_number = (raw.get("policy") or {}).get("policy_id", "UNKNOWN")
-        return [
-            self._imports["PastClaim"](
-                claim_id=pc["claim_id"],
-                policy_number=policy_number,
-                bill_fingerprints=[],
-                sub_limits_used={
-                    k: Decimal(str(v)) for k, v in pc.get("sub_limits_used_inr", {}).items()
-                },
-                admission_date=date.fromisoformat(pc["admission_date"]),
-            )
-            for pc in (raw.get("history") or {}).get("prior_claims", [])
-        ]
+        return self._imports["history_from_fixture"](claim.model_dump(mode="json"))
 
     # ------------------------------------------------------------------ state -> AgentOutput
     @staticmethod

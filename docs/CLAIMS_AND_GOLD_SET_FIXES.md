@@ -28,7 +28,7 @@ This doesn't block agent building, because no agent code reads these files. It d
 |---|---|---|
 | Critical | Wrong payouts in gold and the agent gaps that hide them | ~~GOLD-01~~ (fixed 2026-11-04), ~~GOLD-02~~ (fixed 2026-11-11), ~~GOLD-03~~ (fixed 2026-11-11), AGT-01, AGT-02, DEC-01 |
 | High | Missing test cases, unverified labels, no evaluation harness | ~~GOLD-04~~ (fixed 2026-11-04), ~~GOLD-05~~ (fixed 2026-11-11), ~~GOLD-07~~ (partially fixed 2026-11-04), CLAIM-01, CLAIM-03, RET-01, RET-02, EVAL-01, AGT-03 to AGT-07, AGT-10, AGT-11, AGT-12, AGT-14, DEC-02, DEC-04 |
-| Medium | Consistency and accuracy | ~~GOLD-06~~, ~~GOLD-08~~ (fixed 2026-11-11), CLAIM-02, CLAIM-04, RET-03, RET-04, RET-05, EVAL-02, AGT-08, AGT-09, AGT-13, DEC-03, REC-01 to REC-04 |
+| Medium | Consistency and accuracy | ~~GOLD-06~~, ~~GOLD-08~~ (fixed 2026-11-11), ~~CLAIM-02~~ (partially fixed 2026-11-29), CLAIM-04, RET-03, RET-04, RET-05, EVAL-02, AGT-08, ~~AGT-09~~ (fixed 2026-11-29), AGT-13, DEC-03, REC-01 to REC-04 |
 | Low | Tidying | REC-05, REC-06, REC-07 |
 
 See the "2026-11-04 update" note above for exactly what changed and the one new follow-up it created.
@@ -156,7 +156,7 @@ Each item was reproduced from the data or code.
 - **Where:** `eval/golden_dev/claims.jsonl`; `policy_from_fixture` in `reflexion/cases.py` (on `main`); the TODO at `src/claimsense/agents/coverage.py:76`.
 - **Issue:** No claim has a first-policy date, continuous-coverage period or accident indicator. Clause 6.2 runs from "inception of the first policy" and exempts accidents, and clause 6.3 stops applying after 12 months of continuous coverage. The loader sets `first_inception` to the policy start, which assumes every patient is on a first policy.
 - **Expected:** These facts are stated per claim, not assumed.
-- **Fix:** Add `first_policy_inception_date` and an accident field, and map them in the loader. An accident field on `contracts.Claim` needs a two-role PR.
+- **Fix:** Add `first_policy_inception_date` and an accident field, and map them in the loader. An accident field on `contracts.Claim` needs a contract PR (ADR-0021).
 - **Depends on:** DEC-02; the contract PR.
 
 ### CLAIM-02: Raw fixtures don't validate against the claim contract
@@ -166,6 +166,7 @@ Each item was reproduced from the data or code.
 - **Expected:** One supported route from fixture to contract, with honest spans.
 - **Fix:** Keep the adapter as the single mapping and record that decision, closing ADR-0002. Don't add a second mapping.
 - **Depends on:** Eval & Red-Team, Agents & Orchestration.
+- **Partly done (29 Nov 2026, P-03):** `reflexion/cases.py` is the one mapping. The case API demo and the eval adapter both use it, and ADR-0002 is accepted. Every dev and red-team claim validates against `Claim` through it (`tests/orchestration/test_cases.py`). Still open: the invented source spans.
 
 ### CLAIM-03: Document text never reaches the agents, so 16 of 30 attacks are lost
 - **Priority:** High
@@ -362,6 +363,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** Agents read `model_for(role)` and versioned prompts.
 - **Fix:** Move them when the agent prompts settle.
 - **Depends on:** Nothing.
+- **Fixed:** model IDs since `models.yaml` version 2 (13 Nov 2026: `llm.py` reads every role from the YAML; the unused `config.model_for` was deleted in task T-02); prompts since version 6 (29 Nov 2026, P-04): `config/prompts/<role>.md`, read by `llm.prompt`.
 
 ### AGT-10: The T15 calculator isn't implemented
 - **Priority:** High
@@ -384,8 +386,8 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Where:** `Clause` and `RetrievedPassage` in `src/claimsense/contracts/policy.py`.
 - **Issue:** `Clause.effective_date` is required, but no document states one (ADR-0004). `RetrievedPassage` has no `chunk_id` or page numbers, so citations lose their page reference.
 - **Expected:** `effective_date` is optional, and passages carry `chunk_id` and pages.
-- **Fix:** Open a contract PR reviewed by two roles.
-- **Depends on:** Reviewers from two roles.
+- **Fix:** Open a contract PR under ADR-0021: its own PR, an ADR with the stored-data effect, green CI and a one-day wait.
+- **Depends on:** Nothing since 29 Nov 2026 (ADR-0021 replaced the review by two roles).
 
 ### AGT-13: `get_clause` omits the headings that give list items meaning
 - **Priority:** Medium

@@ -212,15 +212,16 @@ class JudgeUnavailableError(RuntimeError):
 
 @cache
 def _judge_llm():  # noqa: ANN202 - a LangChain chat model
-    import os
-
     import yaml
 
-    from eval.harness.llm_judge_metrics import OPENROUTER_BASE_URL, load_key_from_dotenv
+    from claimsense.config import openrouter_api_key
+    from eval.harness.llm_judge_metrics import OPENROUTER_BASE_URL
     from eval.harness.loader import REPO_ROOT
 
-    if not load_key_from_dotenv():
-        raise JudgeUnavailableError("OPENROUTER_API_KEY is not set (environment or .env)")
+    try:  # the environment only (rule 4, P-07)
+        api_key = openrouter_api_key()
+    except RuntimeError as e:
+        raise JudgeUnavailableError(str(e)) from e
     try:
         from langchain_openai import ChatOpenAI
     except ImportError as e:
@@ -228,7 +229,7 @@ def _judge_llm():  # noqa: ANN202 - a LangChain chat model
     config = yaml.safe_load((REPO_ROOT / "config" / "models.yaml").read_text(encoding="utf-8"))
     return ChatOpenAI(
         model=config["models"]["judge"],
-        api_key=os.environ["OPENROUTER_API_KEY"],
+        api_key=api_key,
         base_url=OPENROUTER_BASE_URL,
         temperature=0,
     )

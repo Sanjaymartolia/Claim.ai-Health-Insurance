@@ -185,8 +185,8 @@ def test_structured_signals_map_to_gold_flags(state, expected):
 
 
 def test_an_unmapped_bill_line_category_is_refused(dev_cases):
-    """A silent default here would score the wrong thing. CATEGORY_MAP lives in eval/, so the fix
-    is in eval/ too."""
+    """A silent default here would score the wrong thing. The adapter uses the product's
+    converter (`reflexion.cases.CATEGORY_MAP`, ADR-0002), and it must refuse clearly."""
     from eval.harness.claimsense_adapter import ClaimSenseAdapter, PipelineUnavailableError
 
     claim = dev_cases[0].claim.model_copy(deep=True)

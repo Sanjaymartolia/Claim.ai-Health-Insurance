@@ -10,7 +10,7 @@ import re
 
 from pydantic import BaseModel, Field
 
-from claimsense.llm import get_llm
+from claimsense.llm import get_llm, prompt
 
 from .evaluator import Mistake
 
@@ -27,24 +27,8 @@ class LessonDraft(BaseModel):
     clause_ids: list[str] = Field(description="clause ids the lesson is about")
 
 
-PROMPT = """You review health-insurance claim adjudications under the Arogya Sanjeevani policy.
-
-MISTAKE RECORD
-source: {source}
-bill line category: {category}
-clause chosen: {got}
-clause expected: {expected}
-detail: {detail}
-
-CLAUSE TEXT
-{clause_text}
-
-Find the exact step where the coverage analyst went wrong: a clause misread, a rule skipped, or a
-condition (dates, room type, policy year, sub-limit already used) not checked. Then write ONE lesson
-for future claims: a concrete check naming the clause and its exact condition or limit. Never
-mention this claim's amounts, names, ids or dates. Example of the style: "Check the policy year
-before applying a sub-limit (clause X)."
-"""
+#: config/prompts/reflector.md; `reflect` fills its {fields} with str.format
+PROMPT = prompt("reflector")
 
 _SPECIFIC = re.compile(r"(\bRs\.?\s?\d|₹\s?\d|\b\d{4,}\b|CLM-|POL-|PT-)", re.IGNORECASE)
 

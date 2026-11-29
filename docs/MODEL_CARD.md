@@ -83,8 +83,9 @@ All models are reached through OpenRouter, at temperature 0 (`llm.py`).
 **Resolved discrepancy (AGT-09).** Until 13 November 2026, `config/models.yaml` named
 `openai/gpt-4o-mini` for four roles while the agents took `openai/gpt-4.1-mini` from their own table
 in `llm.py`. Since `models.yaml` version 2 the agents read their model IDs from the YAML,
-which now names the models in the table above. No run changed model. The prompts are still inline
-in the agent code (an open item for the Agents owner).
+which now names the models in the table above. No run changed model. Since `models.yaml`
+version 6 (29 November 2026, P-04) the prompts are files too: `config/prompts/<role>.md`, moved
+word for word, so the models get the same text.
 
 ### 2.4 Tools
 

@@ -22,41 +22,13 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import re
 from pathlib import Path
 
 from claimsense.llm import OPENROUTER_BASE_URL  # noqa: E402 - the one place the endpoint is named
 
-from .loader import KNOWLEDGE_BASE, REPO_ROOT
+from .loader import KNOWLEDGE_BASE
 from .models import AgentOutput, ClaimRecord, EvalCase, MetricResult
-
-
-def load_key_from_dotenv() -> bool:
-    """Put `OPENROUTER_API_KEY` into the environment from `.env`, if it is not already there.
-
-    The project keeps the key in `.env` at the repository root, but nothing in `src/` loads that
-    file: `claimsense.config.openrouter_api_key` reads `os.environ` only, and the project takes no
-    `python-dotenv` dependency. Without this the judge fails with "not set" even though the key is
-    sitting in `.env`.
-
-    Rule 4 of the project applies. This function never prints, logs or returns the value. It
-    returns only whether a key is now present.
-    """
-    if os.environ.get("OPENROUTER_API_KEY"):
-        return True
-    dotenv = Path(REPO_ROOT) / ".env"
-    if not dotenv.exists():
-        return False
-    for line in dotenv.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line.startswith("#") or not line.startswith("OPENROUTER_API_KEY="):
-            continue
-        value = line.split("=", 1)[1].strip().strip("'\"")
-        if value:
-            os.environ["OPENROUTER_API_KEY"] = value
-            return True
-    return False
 
 
 class JudgeUnavailableError(RuntimeError):
@@ -190,12 +162,11 @@ def _build_scorer():  # noqa: ANN202 - ragas types are not importable without th
     except ImportError as e:  # pragma: no cover
         raise JudgeUnavailableError(f"judge dependencies missing: {e}") from e
 
-    load_key_from_dotenv()
-    try:
+    try:  # the environment only (rule 4); a VS Code terminal sets it from .env (P-07)
         api_key = openrouter_api_key()
     except RuntimeError as e:
         raise JudgeUnavailableError(
-            f"{e}. Put it in .env at the repository root. The judge needs a key; "
+            f"{e}. Set it in the shell that runs the judge. The judge needs a key; "
             "the rest of the harness does not."
         ) from e
 

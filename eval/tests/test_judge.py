@@ -8,6 +8,7 @@ where the measurement error was.
 from __future__ import annotations
 
 import os
+import pathlib
 
 import pytest
 
@@ -105,24 +106,40 @@ def test_the_clause_index_uses_the_text_with_headings():
 
 
 # ------------------------------------------------------------------ the key
-def test_the_dotenv_loader_reports_presence_and_never_returns_the_value(monkeypatch):
-    """Rule 4: the key is never printed, logged or returned. Only presence is reported."""
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-not-a-real-key")
-    result = judge.load_key_from_dotenv()
-    assert result is True
-    assert isinstance(result, bool), "a bool, never the key itself"
+EVAL = pathlib.Path(judge.__file__).resolve().parents[1]
+DOTENV = ".env"
 
 
-def test_the_dotenv_loader_is_a_no_op_when_the_key_is_already_set(monkeypatch):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-already-here")
-    judge.load_key_from_dotenv()
-    assert os.environ["OPENROUTER_API_KEY"] == "sk-or-already-here"
+def test_no_eval_code_reads_the_dotenv_file():
+    """Rule 4: keys come from environment variables only (P-07). The judges had their own
+    `.env` reader, so a key could reach a paid run that the shell never set."""
+    readers = []
+    for path in EVAL.rglob("*.py"):
+        if path.resolve() == pathlib.Path(__file__).resolve():
+            continue  # this test names the patterns it looks for
+        text = path.read_text(encoding="utf-8")
+        if f'"{DOTENV}"' in text or "load_dotenv" in text or "dotenv_values" in text:
+            readers.append(path.relative_to(EVAL).as_posix())
+    assert not readers, readers
 
 
-def test_the_judge_refuses_clearly_when_no_key_is_available(monkeypatch, tmp_path):
+def test_the_judge_ignores_a_dotenv_file(monkeypatch, tmp_path):
+    """A key in a `.env` file is not used: only the environment variable is."""
+    pytest.importorskip("ragas")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    (tmp_path / DOTENV).write_text("OPENROUTER_API_KEY=sk-or-test-not-a-real-key\n")
+    monkeypatch.chdir(tmp_path)
+    if hasattr(judge, "REPO_ROOT"):
+        monkeypatch.setattr(judge, "REPO_ROOT", tmp_path)
+    with pytest.raises(judge.JudgeUnavailableError, match="needs a key"):
+        judge._build_scorer()
+    key_was_set = "OPENROUTER_API_KEY" in os.environ  # a bool: a failure must not print the key
+    assert not key_was_set, "a key from .env reached the environment"
+
+
+def test_the_judge_refuses_clearly_when_no_key_is_available(monkeypatch):
     """The rest of the harness runs without a key. The judge must say so, not fail obscurely."""
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    monkeypatch.setattr(judge, "REPO_ROOT", tmp_path)  # a root with no .env
     pytest.importorskip("ragas")
     with pytest.raises(judge.JudgeUnavailableError, match="needs a key"):
         judge._build_scorer()
