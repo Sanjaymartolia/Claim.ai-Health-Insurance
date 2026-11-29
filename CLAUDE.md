@@ -80,7 +80,7 @@ which area a file belongs to.
 
 | Path | Owner role | Layers |
 |---|---|---|
-| `src/claimsense/contracts/` | shared — change only via PR reviewed by 2 roles | — |
+| `src/claimsense/contracts/` | shared — change only via its own PR with an ADR, green CI and a one-day wait (ADR-0021) | — |
 | `src/claimsense/ingestion/`, `retrieval/`, `memory/` | Knowledge & Memory | L4–L6, L9 |
 | `src/claimsense/graph/`, `agents/`, `reflexion/` | Agents & Orchestration | L8, L10–L12 |
 | `src/claimsense/calc/`, `mcp_servers/`, `hooks/`, `guardrails/` | Tools & Security | L7, L14, L15 |
@@ -410,4 +410,5 @@ PDF/DOCX/HTML by hand.
 - Type everything; MCP tools return structured errors (`ToolError`), never raise to the agent.
 - Mark every MCP tool read or write; only the agent that needs a write tool gets it.
 - Decisions go in `docs/adr/` (template `0000-template.md`). Experiments in `docs/experiments/`.
-- Small PRs, one task ID each (e.g. `T15`), reviewed by someone from another role.
+- Small PRs, one task ID each (e.g. `T15`), merged only with CI green. A `contracts/` change
+  follows ADR-0021 (the project is solo, so no second reviewer exists).

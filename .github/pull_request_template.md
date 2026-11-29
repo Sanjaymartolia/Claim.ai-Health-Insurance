@@ -8,4 +8,4 @@
 - [ ] Tests added/updated and passing
 - [ ] No secrets, real patient data or held-out cases
 - [ ] Money computed only in `calc/`
-- [ ] Contract changes reviewed by two roles (if any)
+- [ ] Contract changes (if any): own PR, ADR with the stored-data effect, CI green, one-day wait (ADR-0021)
