@@ -24,7 +24,11 @@
 # version 6 (29 Nov 2026): the agents' prompts moved, word for word, from inline strings into
 # prompts_dir (extraction, coverage, critic, settlement, reflector .md; read by llm.prompt, P-04).
 # The text the models get is unchanged (each was compared with the old string). No model changes.
-version: 6
+#
+# version 7 (30 Nov 2026): comment only. The prompts_dir comment said every prompt file has six
+# slots; only judge.md has them, and the agent prompts are plain text (review of P-04). No model
+# or prompt changes.
+version: 7
 
 models:
   extraction: openai/gpt-4.1-mini
@@ -50,5 +54,6 @@ budgets:
 approval:
   senior_threshold_inr: 100000           # assumption — agree with the domain expert
 
-prompts_dir: config/prompts               # one file per agent, six slots: role, context, task,
-                                          # constraints, format, examples
+prompts_dir: config/prompts               # one file per prompt (llm.prompt). judge.md has six
+                                          # slots: role, context, task, constraints, format,
+                                          # examples. The agent prompts are plain text (v6).

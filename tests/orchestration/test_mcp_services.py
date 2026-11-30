@@ -90,6 +90,7 @@ def test_tariff_over_mcp_is_the_table(world):
 
 def test_policy_and_history_come_from_the_shared_database(world):
     dev = claim("CLM-0004")
+    assert claims_db.get_policy(dev.policy_number) is not None  # seeded (a P-03 regression: None)
     assert world.services.get_policy(dev.policy_number) == claims_db.get_policy(dev.policy_number)
     assert world.services.get_policy("NO-SUCH-POLICY") is None
     world.services.record_history(dev, None)  # written by this process, read by the server

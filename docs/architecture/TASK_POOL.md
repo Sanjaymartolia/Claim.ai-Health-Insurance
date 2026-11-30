@@ -1,7 +1,7 @@
 # Architecture task pool
 
-Ordered by value and risk. "Pending" items need a decision from the owner (Sanjay Singh) before
-code changes; independent work continues meanwhile.
+Ordered by value and risk. Items that need a decision from the owner (Sanjay Singh) are listed
+under "Owner decisions", each with the decision and its result.
 
 ## Done
 
@@ -38,9 +38,9 @@ The owner asked for every pending item to be done in the recommended way.
 | ID | Item | Decision | Result |
 |---|---|---|---|
 | P-01 | `approvals` imports `ReviewDecision`/`Status` from `graph.state` | **Keep** as the one known layer exception | Moving them changes the module path stored in checkpoints, so saved cases would no longer load. Gain too small for a breaking migration. The layer test still allows only this one |
-| P-02 | T-04: the dev reference calculator (`agents.services.reference_calculate`) | **Keep** as the stub-mode and eval reference | Only stub services and eval adapters use it. The case API (`api/runner.py`) and the CI eval gate use `calc.real_calculate`. It has its own hand-worked tests (`tests/orchestration/test_reference_calculator.py`). Deleting it would move the pinned suite composites |
+| P-02 | T-04: the dev reference calculator (`agents.services.reference_calculate`) | **Keep** as the stub-mode and eval reference | Used by `make_stub_services` (the default for product tests and the Reflexion stub factory), `reflexion/dspy_coverage.py::score_choices` and the E3 experiment config (`calculator: reference`). The case API (`api/runner.py`), the harness suite's `real-*` rows, the agent suite and the CI eval gate use `calc.real_calculate`. It has its own hand-worked tests (`tests/orchestration/test_reference_calculator.py`). Deleting it means re-pointing those callers and their tests |
 | P-03 | T-05 / ADR-0002: two starter-pack claim mappings | **Done**: one converter | ADR-0002 accepted (addendum). The eval adapter uses `reflexion.cases`, and its copy was deleted. Same output for all 52 claims (104 packets). Red-team claims are now validated against `Claim` |
-| P-04 | Agent prompts inline in code | **Done**: `config/prompts/<role>.md` | Five prompts moved word for word (each compared with the old string). `llm.prompt()`; `models.yaml` version 6; a guard test refuses inline prompts |
+| P-04 | Agent prompts inline in code | **Done**: `config/prompts/<role>.md` | Five prompts moved word for word (each compared with the old string). `llm.prompt()`; `models.yaml` version 6; a guard test refuses a `("system", ...)` message or a `SYSTEM`/`PROMPT` string in `src/` (four guardrail prompts stay inline: CLAUDE.md) |
 | P-05 | Any change in `contracts/` | **Done**: new rule | ADR-0021: its own PR, an ADR with the stored-data effect, green CI, a one-day wait. CLAUDE.md and the PR template follow it |
 | P-06 | Hand-worked rounding cases for `calc/` (CI-H1) | **Done**: 7 hand-worked cases | The owner worked out the answers by hand (`P-06_ROUNDING_CASES.md`); all 7 agree with the calculator (`tests/calc/test_adjudication.py::test_p06_*`). Banker's rounding would fail cases 2 and 4. New open question: the prospectus exempts diagnostics, implants and consumables from the proportional cut, the policy wording only medicines (needs an ADR amending ADR-0006) |
 | P-07 | The judges load the key from `.env` (`load_key_from_dotenv`) | **Done**: environment only | Loader deleted; the three judges use `config.openrouter_api_key()`; a guard test refuses a `.env` reader in `eval/` |

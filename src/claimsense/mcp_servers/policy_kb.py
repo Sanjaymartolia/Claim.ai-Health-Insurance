@@ -55,9 +55,9 @@ contradicts clause 6.1). The shared ``Clause`` contract has no field for it and 
 changed, so a conflicted clause is still returned in full (never discarded, never silently treated
 as a single verified rule) and a WARNING is logged with the clause id and the conflict payload.
 **Callers that receive the plain ``Clause`` currently do NOT see the conflict flag** - surfacing it
-to agents needs a two-role contract PR to add a field to ``Clause``/``RetrievedPassage``. Until
-then the log is the signal. (``policy_search`` is unaffected: only ``searchable`` chunks are
-retrieved and the conflicting row is non-searchable.)
+to agents needs a contract change under ADR-0021 to add a field to
+``Clause``/``RetrievedPassage``. Until then the log is the signal. (``policy_search`` is
+unaffected: only ``searchable`` chunks are retrieved and the conflicting row is non-searchable.)
 
 Stale index
 -----------

@@ -165,13 +165,13 @@ Each strengthened guard was proved with a probe of the reviewer's example.
 
 | Criterion of the brief | State | Evidence |
 |---|---|---|
-| Each core business concept has one authoritative implementation | Met, with one exception the owner kept | Money: `calc` (rounding, DEC-04 rule, calculator entry point); clause ids: `clauses`; records: `mcp_servers/records`; settings and paths: `config`; model access: `llm`; tool errors: `mcp_servers/errors`; starter-pack mapping: `reflexion/cases.py` (P-03, 29 Nov). Kept (P-02, 29 Nov): the dev reference calculator, used only by stub services and eval adapters |
+| Each core business concept has one authoritative implementation | Met, with one exception the owner kept | Money: `calc` (rounding, DEC-04 rule, calculator entry point); clause ids: `clauses`; records: `mcp_servers/records`; settings and paths: `config`; model access: `llm`; tool errors: `mcp_servers/errors`; starter-pack mapping: `reflexion/cases.py` (P-03, 29 Nov). Kept (P-02, 29 Nov): the dev reference calculator, used by the stub services, Reflexion's `dspy_coverage` and the E3 experiment; the case API, the harness suite and the CI eval gate use `calc` |
 | Each core module has a clear responsibility and public interface | Met | Layer table and owners in `ARCHITECTURE_MAP.md` sections 1 and 4 |
 | No unexplained multiple implementations of the same semantics | Met | Duplicates found and removed: section 3 and the area review (section 5); `test_unique_names.py`, `test_single_sources.py`, `test_config.py` refuse new copies |
 | No unapproved circular dependencies between core modules | Met | `test_no_import_cycle_apart_from_the_known_exceptions`; the one known exception is P-01 |
 | Business logic decoupled from UI, storage, frameworks, external services | Met within the layers | `calc` imports only `contracts` and `clauses`; `ui` only `api`, `contracts`, `config`; model access behind `llm` |
 | New features within clear module boundaries | Met | CLAUDE.md states the layer rule, the config rule and the role rule, each with its test |
-| Critical standards have automated anti-regression checks | Met | 14 guard tests (listed below), each seen failing: written first, or proved with a probe |
+| Critical standards have automated anti-regression checks | Met | 18 guard tests (listed below), each seen failing: written first, or proved with a probe. 14 come from the governance rounds; the owner decisions of 29 Nov added 4 |
 | Existing functionality, data compatibility and external contracts preserved | Met | No checkpointed type moved; resume payload kept a plain str; tool pins unchanged; harness suite composites unchanged; MCP end-to-end, strict-msgpack API tests and CI green |
 | Every batch independently reviewed | Met | Two independent reviews (rounds 1–12, rounds 12–15); all findings fixed in rounds 13 and 16 |
 
@@ -196,3 +196,7 @@ P-02 and P-08 kept with the reason recorded. See `TASK_POOL.md`.
 | Levels and decisions written once | `tests/architecture/test_single_sources.py::test_levels_and_decisions_are_written_once` |
 | `requirements.txt` mirrors `pyproject.toml` | `tests/architecture/test_single_sources.py::test_requirements_txt_mirrors_pyproject` |
 | Plain-string decision in the checkpoint | `tests/api/test_cases.py::test_the_resume_payload_carries_the_decision_as_a_plain_string` |
+| Agent prompts live in `config/prompts/` (P-04) | `tests/test_config.py::test_agent_prompts_live_in_config_prompts` |
+| No `.env` reader in `eval/` (P-07) | `eval/tests/test_judge.py::test_no_eval_code_reads_the_dotenv_file` |
+| The judge ignores a `.env` file (P-07) | `eval/tests/test_judge.py::test_the_judge_ignores_a_dotenv_file` |
+| Money rounds half up to paise (P-06) | `tests/calc/test_adjudication.py::test_p06_*` (banker's rounding fails cases 1, 2 and 4) |

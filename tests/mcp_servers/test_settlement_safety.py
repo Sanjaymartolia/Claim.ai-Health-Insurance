@@ -325,3 +325,14 @@ def test_an_invalid_seed_fixture_is_reported_without_its_contents(tmp_path):
     summary = seed_dev_policies.seed_dev_policies(None, claims_path=claims, dry_run=True)
     reported = summary["invalid"]["CLM-BAD"]
     assert reported.startswith("ValidationError") and "SECRET-DIAGNOSIS" not in reported
+
+
+def test_the_dev_seeder_maps_every_dev_policy():
+    """Regression from P-03: the seeder reuses the eval adapter's `_policy`, which since P-03 calls
+    the product converter. The seeder gave it only `PolicyInfo`, so every dev claim failed with a
+    KeyError, nothing was seeded, and `docker-compose.real.yml` never started the API."""
+    from claimsense.mcp_servers import seed_dev_policies
+
+    summary = seed_dev_policies.seed_dev_policies(None, dry_run=True)
+    assert summary["invalid"] == {}
+    assert len(summary["seeded"]) == summary["claims_read"] == 22

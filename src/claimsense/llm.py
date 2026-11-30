@@ -28,6 +28,7 @@ def _models() -> dict[str, str]:
     """role -> model ID from config/models.yaml; CLAIMSENSE_MODEL_<ROLE> overrides one role.
 
     A missing file leaves this empty: stub mode needs no model, and `get_llm` explains the gap.
+    (Importing the agents still needs the file: they read their prompts with `prompt`.)
     A file without one of the roles is a configuration error and fails at import.
     """
     path = config_path()
@@ -108,7 +109,9 @@ def prompt(name: str) -> str:
     """The prompt in `<prompts_dir>/<name>.md` (config/models.yaml), one file per agent (P-04).
 
     The file holds the prompt text only. Its last newline is dropped, and `{DATA_RULE}` becomes
-    `DATA_RULE`, so the data rule has one wording. Other `{...}` fields stay for the caller."""
+    `DATA_RULE`, so the data rule has one wording. Other `{...}` fields stay for the caller.
+    The agents call this when they are imported, so the config file and the prompt files must
+    exist in stub mode too; a missing one raises FileNotFoundError with its path."""
     folder = load_config().get("prompts_dir", "config/prompts")
     text = (repo_root() / folder / f"{name}.md").read_text(encoding="utf-8")
     return text.removesuffix("\n").replace("{DATA_RULE}", DATA_RULE)
