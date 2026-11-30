@@ -16,8 +16,9 @@ the project's own machinery rather than duplicating it:
   answer-revealing field, so no evaluation-only field is ever read into a policy.
 * the policy fields come from the *exact* mapping in
   ``eval.harness.claimsense_adapter.ClaimSenseAdapter._policy`` - reused, not re-implemented - which
+  since P-03 calls the product converter ``reflexion.cases.policy_from_fixture`` (ADR-0002). It
   takes only the policy block, ``hospital.city_tier`` and the insured pseudonym (plus the declared
-  pre-existing condition, exactly as the adapter does).
+  pre-existing condition).
 
 Strict data rules (enforced by reuse)
 -------------------------------------
@@ -48,7 +49,6 @@ _REPO_ROOT = repo_root()
 if importlib.util.find_spec("eval") is None:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from claimsense.mcp_servers.records import PolicyInfo  # noqa: E402
 from eval.harness.claimsense_adapter import ClaimSenseAdapter  # noqa: E402
 from eval.harness.loader import DEV_DIR, read_jsonl, strip_eval_only  # noqa: E402
 from eval.harness.models import ClaimRecord  # noqa: E402
@@ -60,15 +60,18 @@ except ImportError:  # flat layout: sibling module on sys.path
 
 
 class _PolicyMapper:
-    """Reuse the adapter's exact ``_policy`` mapping without running its heavy ``_load()``.
+    """Reuse the adapter's exact ``_policy`` mapping: the product converter since P-03 (ADR-0002).
 
-    ``ClaimSenseAdapter._policy`` only needs ``self._imports["PolicyInfo"]``; binding the unbound
-    method to this tiny object runs the identical mapping with the identical module globals, so the
-    policy this seeder writes is byte-for-byte what the eval harness would build.
+    ``ClaimSenseAdapter._policy`` calls ``self._imports["policy_from_fixture"]``. Binding the
+    unbound method to this small object, with the adapter's own import list, runs the identical
+    mapping, so the policy this seeder writes is what the eval harness would build. That list
+    imports the pipeline, so it is built when a mapper is made, not when this module is imported.
     """
 
-    _imports = {"PolicyInfo": PolicyInfo}
     _policy = ClaimSenseAdapter._policy
+
+    def __init__(self) -> None:
+        self._imports = ClaimSenseAdapter._load()
 
 
 def dev_claims_path() -> Path:
