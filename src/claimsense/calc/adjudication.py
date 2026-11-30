@@ -52,13 +52,16 @@ class PolicyRules:
     sub_limits: dict[str, Decimal] = field(default_factory=dict)
 
 
-# Nursing is part of the all-inclusive ward cap, not a Note 4.1.1(b) linked category.
+# Nursing is part of the all-inclusive ward cap, not a Note 4.1.1(b) linked category. Medicines
+# are the Note's only exception, so a consumable ruled payable is cut too (ADR-0006 addendum,
+# P-06 case 8).
 LINKED_CATEGORIES: frozenset[LineCategory] = frozenset(
     {
         LineCategory.DOCTOR_FEES,
         LineCategory.OT,
         LineCategory.INVESTIGATIONS,
         LineCategory.PROCEDURE,
+        LineCategory.CONSUMABLES,
         LineCategory.OTHER,
     }
 )

@@ -76,9 +76,10 @@ A check against decision 2 above found one gap. Both calculators leave `consumab
 `LINKED_CATEGORIES` in `calc/adjudication.py` and `LINKED` in `agents/services.py` (the dev
 reference calculator). Decision: a consumables line that is ruled payable is cut like every other
 expense. No amount changes today: all 15 consumables lines in the dev and red-team claims are
-non-payable (List I) and deducted in full, before any cut. The fix waits for the owner's
-hand-worked case 8 in `docs/architecture/P-06_ROUNDING_CASES.md`. Then a test that fails first,
-then the change in both calculators.
+non-payable (List I) and deducted in full, before any cut. Done on 30 November 2026: the
+owner's hand-worked case 8 (`docs/architecture/P-06_ROUNDING_CASES.md`) gives a deduction of
+Rs 411.33. A test for each calculator failed first; then `consumables` joined the linked
+categories in both.
 
 Not changed: decision 3 (a `pharmacy` line, "Medicines and consumables", counts as medicines in
 full, because the fixture does not split consumables out). Task pool P-06.
