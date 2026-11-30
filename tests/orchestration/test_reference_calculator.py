@@ -150,6 +150,25 @@ def test_an_icu_breach_cuts_other_expenses_but_not_the_capped_ward():
     assert ws.total_payable == Decimal("21375.00")
 
 
+def test_a_payable_consumable_is_cut_like_other_expenses():
+    # P-06 case 8 (owner's hand-worked answer; ADR-0006 addendum: the policy wording governs, only
+    # medicines escape the cut). SI 2,00,000 -> room cap min(4,000, 5,000) = 4,000/day. Room 6,000
+    # for 1 day -> ratio 2/3. Consumables 1,234 ruled payable: 1,234 x 1/3 = 411.33; pays 822.67.
+    claim = _claim(
+        [
+            ("L1", "room", "6000", "Single room per day", 1),
+            ("L2", "consumables", "1234", "Consumables"),
+        ],
+        si="200000",
+        nights=1,
+    )
+    by = _lines(reference_calculate(claim, {}))
+    assert [(d.reason, d.amount) for d in by["L2"].deductions] == [
+        (DeductionReason.PROPORTIONAL_CUT, Decimal("411.33"))
+    ]
+    assert by["L2"].payable == Decimal("822.67")
+
+
 def test_claim_level_gate_clauses_deduct_every_line_in_full():
     # ADR-0010: the admissibility gate gives every line its clause. Bill 9,000 + 30,000 + 6,000 =
     # 45,000. Every line is deducted in full -> payable 0, and no co-pay on 0.

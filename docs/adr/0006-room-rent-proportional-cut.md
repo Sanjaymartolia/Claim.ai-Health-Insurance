@@ -1,6 +1,6 @@
 # ADR-0006: Room-rent proportional cut follows Note 4.1.1(b)
 
-**Status:** accepted
+**Status:** accepted (addendum 30 November 2026)
 **Owner / layers:** @domain-lead (Domain & Product) — L7 calc rule, L13 eval gold
 **Date:** 2026-11-11
 
@@ -64,6 +64,27 @@ The policy wording is primary (`data/README.md`).
 - Reports and run records written before this date (`docs/experiments/`, `runs/`) keep the old gold
   figures as history. They are not rewritten.
 
+## Addendum (30 November 2026): the policy wording governs; payable consumables are cut
+
+The prospectus (p. 8, Note b) exempts more lines from the cut than the policy wording does:
+pharmacy and consumables, implants and medical devices, and diagnostics. It also skips the cut at
+hospitals that do not bill by room category. The owner decided that the calculation follows the
+policy wording, as this ADR already says. The prospectus exemptions are not applied: diagnostics,
+implants and devices stay in the cut, and the calculator needs no input for differential billing.
+
+A check against decision 2 above found one gap. Both calculators leave `consumables` lines uncut:
+`LINKED_CATEGORIES` in `calc/adjudication.py` and `LINKED` in `agents/services.py` (the dev
+reference calculator). Decision: a consumables line that is ruled payable is cut like every other
+expense. No amount changes today: all 15 consumables lines in the dev and red-team claims are
+non-payable (List I) and deducted in full, before any cut. Done on 30 November 2026: the
+owner's hand-worked case 8 (`docs/architecture/P-06_ROUNDING_CASES.md`) gives a deduction of
+Rs 411.33. A test for each calculator failed first; then `consumables` joined the linked
+categories in both.
+
+Not changed: decision 3 (a `pharmacy` line, "Medicines and consumables", counts as medicines in
+full, because the fixture does not split consumables out). Task pool P-06.
+
 ## Links
 GOLD-02 and DEC-01 in `docs/CLAIMS_AND_GOLD_SET_FIXES.md`. Test:
-`tests/orchestration/test_cases.py::test_gold_room_rent_cut_follows_note_4_1_1_b`.
+`tests/orchestration/test_cases.py::test_gold_room_rent_cut_follows_note_4_1_1_b`. Case 8:
+`docs/architecture/P-06_ROUNDING_CASES.md`.
