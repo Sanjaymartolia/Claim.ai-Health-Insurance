@@ -2,8 +2,8 @@
 
 **Status:** done (29 November 2026). Answers worked by hand by Sanjay Singh; all 7 agree with the
 calculator (`tests/calc/test_adjudication.py::test_p06_*`). **Task:** P-06 / CI-H1.
-**Open question raised during P-06:** which lines the proportional cut applies to. See the end of
-this file.
+**Follow-up (30 November 2026):** the owner decided that the policy wording governs the
+proportional cut, not the prospectus (ADR-0006 addendum). Case 8 at the end waits for the owner.
 
 ## Why
 
@@ -44,7 +44,7 @@ yourself. Each case becomes one test that compares the calculator with your numb
 number and the calculator disagree, stop: either the rule or the code is wrong, and that is a
 decision for you.
 
-## Open question: which lines get the proportional cut
+## Decided: which lines get the proportional cut (30 November 2026)
 
 The policy wording and the prospectus say different things:
 
@@ -54,11 +54,20 @@ The policy wording and the prospectus say different things:
   and medical devices, (3) diagnostics. It is also not applied at hospitals that do not bill
   differently by room category (as shown by the hospital's tariff).
 
-Today's calculator (`LINKED_CATEGORIES`) and ADR-0006 follow the policy wording, with one exception:
-`consumables` lines are not cut. The calculator cuts `investigations` (diagnostics). It has no
-category for implants and no input for differential billing. Rows 6 and 7 above do not depend on
-this question.
+**Decision of the owner:** the policy wording governs (ADR-0006 addendum). Diagnostics
+(`investigations`) stay in the cut, and the calculator needs no input for differential billing.
 
-The owner needs to decide which document governs, in a new ADR that amends ADR-0006. If it is the
-prospectus, the change touches `calc/`, the gold labels for the room-breach claims, and the
-red-team rebuild. It also needs new hand-worked cases.
+One gap to the wording remains: both calculators leave `consumables` lines uncut. No amount changes
+today, because every consumables line in the dev and red-team claims is non-payable and deducted in
+full. The owner decided that a consumables line ruled payable is cut like every other expense.
+Case 8 pins that rule. Today the calculator deducts nothing from this line, so the test fails
+first, and then the calculators change.
+
+## Case 8 (fill in by hand)
+
+Apply the rule above: when the room costs more a day than the limit, every line except medicines
+is cut by the same proportion, a payable consumables line included.
+
+| # | What | Input | Your answer (Rs) | Working |
+|---|---|---|---|---|
+| 8 | Room limit and cut on a payable consumable | sum insured Rs 2,00,000; single room Rs 6,000 a day for 1 day; consumables Rs 1,234, ruled payable (not on the non-payable list). What is the consumables deduction? | | |
