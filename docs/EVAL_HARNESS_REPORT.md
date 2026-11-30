@@ -122,8 +122,9 @@ The harness does not use the types in `src/claimsense/contracts/`. There are two
 ADR-0002 records that the claim JSON does not validate against `contracts.claim.Claim`. There are
 21 errors on claim CLM-0004.
 
-The adapter that bridges the two is `src/claimsense/reflexion/cases.py`. That file now raises an
-error on claim CLM-0018. Section 9.1 explains why.
+The adapter that bridges the two is `src/claimsense/reflexion/cases.py`. That file raised an
+error on claim CLM-0018 after the GOLD-01 relabel of 4 November 2026, until the repair that
+Section 9.1 records.
 
 A harness that imported either one could not run at that time. The harness therefore reads the
 JSONL files with its own types. The benefit is that the harness always runs.

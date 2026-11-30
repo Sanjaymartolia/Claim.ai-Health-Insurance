@@ -84,8 +84,8 @@ All models are reached through OpenRouter, at temperature 0 (`llm.py`).
 `openai/gpt-4o-mini` for four roles while the agents took `openai/gpt-4.1-mini` from their own table
 in `llm.py`. Since `models.yaml` version 2 the agents read their model IDs from the YAML,
 which now names the models in the table above. No run changed model. Since `models.yaml`
-version 6 (29 November 2026, P-04) the prompts are files too: `config/prompts/<role>.md`, moved
-word for word, so the models get the same text.
+version 6 (29 November 2026, P-04) the agents' prompts are files too:
+`config/prompts/<role>.md`, moved word for word, so the models get the same text.
 
 ### 2.4 Tools
 
@@ -113,8 +113,9 @@ audit record.
 
 ## 3. Development data
 
-**No fine-tuning was performed.** All models are used as provided by their vendors, with prompts
-written in the code.
+**No fine-tuning was performed.** All models are used as provided by their vendors. The agents'
+prompts are files in `config/prompts/` (since 29 November 2026, P-04); the guardrail prompts are
+still written in the code.
 
 What the system learns from instead:
 
