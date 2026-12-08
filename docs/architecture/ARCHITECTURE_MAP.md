@@ -42,10 +42,10 @@ imports alone.
 | Model role → model ID | `agents/llm.py` `ROLES` (6 roles), `config.model_for()`, fallback to the coverage model | Round 1: one set; round 2: `model_for` deleted |
 | Repository root | 7: five dead `_ensure_claimsense_on_path` bootstraps, the seeder, tariff's parent walk, three `REPO_ROOT` constants, the pins lookup | Round 2: `config.repo_root()` only |
 | Config file path with `CLAIMSENSE_REPO` override | `config.config_path()`, `hooks._config_path()`, `approvals.senior_threshold_inr()` | Round 2: `config.config_path()` only |
-| Config file reading | `config.load_config()`, `approvals` own YAML read, `hooks._budgets_config` | Round 2: approvals uses `load_config`; hooks keeps its tolerant budget reader (task T-08) |
+| Config file reading | `config.load_config()`, `approvals` own YAML read, `hooks._budgets_config` | Round 2: approvals uses `load_config`; round 9: the hooks read their budgets through `load_config` too, and no YAML parsing is left outside `config.py` (T-08, enforced) |
 | Rupee calculation | `calc/adjudication.py` and the dev reference calculator | Kept: the stub services, Reflexion and the E3 experiment use it; the case API, the harness suite and the CI gate use `calc` (P-02, 29 Nov) |
 | Starter-pack claim mapping | `reflexion/cases.py` and the eval adapter's copy | Done: one converter, the copy deleted (P-03, ADR-0002) |
-| Injection cue patterns | `agents/extraction.py` `INJECTION_PATTERNS`, `guardrails/guardrails.py`, `guardrails/input_guardrails.py` | To examine (task T-06) |
+| Injection cue patterns | `agents/extraction.py` `INJECTION_PATTERNS`, `guardrails/guardrails.py`, `guardrails/input_guardrails.py` | Done, round 6 (T-06): one base list, `guardrails.INJECTION_PATTERNS`, extended in `guardrails.py` and `input_guardrails.py`; `agents/extraction.py` keeps no copy |
 
 ## 4. State ownership
 
@@ -56,7 +56,7 @@ imports alone.
 | Search index | `retrieval` | `chroma-data/` |
 | Settings and model IDs | `config` (`config/models.yaml`) | Read-only, cached per path |
 | Tool pins | `hooks.pins` (`config/tool_pins.json`) | Read-only |
-| Mutable module state to review | `llm.MODELS` (rewritten by `eval/experiments` for a run), `policy_kb._cached_hits` (per-process search cache) | See task T-09 |
+| Mutable module state to review | `llm.MODELS` (rewritten by `eval/experiments` for a run), `policy_kb._cached_hits` (per-process search cache) | Round 9 (T-09): `llm.every_role_uses(model)` replaces eval's direct rewrite of `MODELS`; `_cached_hits` stays, documented in CLAUDE.md |
 
 ## 5. Review by area (second scan, 28 November)
 
