@@ -44,7 +44,7 @@ THRESHOLD = 0.5
 def judge():
     model = judge_model()
     if model is None:
-        pytest.skip("no OPENROUTER_API_KEY in the environment or in .env")
+        pytest.skip("no OPENROUTER_API_KEY in the environment (P-07: the judge does not read .env)")
     return model
 
 

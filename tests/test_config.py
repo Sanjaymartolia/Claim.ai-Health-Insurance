@@ -212,8 +212,8 @@ def _inline_prompts(tree: ast.AST) -> list[int]:
 
 def test_agent_prompts_live_in_config_prompts():
     """P-04: the agents' prompts were inline strings; now each is config/prompts/<role>.md, read
-    by `llm.prompt`. The guard's prompt stays with the guard until a guard model is chosen
-    (P-08)."""
+    by `llm.prompt`. Four guardrail prompts stay inline, and this check does not see them: each
+    is a local `prompt` string (CLAUDE.md; the two guard prompts until P-08)."""
     folder = config.repo_root() / config.load_config()["prompts_dir"]
     assert all((folder / f"{name}.md").is_file() for name in AGENT_PROMPTS)
     inline = [

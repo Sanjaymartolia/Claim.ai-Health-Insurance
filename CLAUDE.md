@@ -35,7 +35,7 @@ Python 3.11+ · Pydantic v2 · LangGraph (+ SQLite checkpointer, store) · FastM
 · Chroma + rank-bm25 + cross-encoder reranker · FastAPI (streaming) · OpenRouter · pytest · ruff
 · Langfuse/LangSmith · Prometheus + Grafana · Docker Compose · GitHub Actions.
 Model IDs live only in `config/models.yaml` and agent prompts in `config/prompts/` — never
-hard-code a model ID or write a prompt inline.
+hard-code a model ID or write a new prompt inline.
 Model IDs: since `models.yaml` version 2 (13 Nov 2026) `llm.py::MODELS` reads every agent
 role (`ROLES`, including `reflector`) from the YAML; `CLAIMSENSE_MODEL_<ROLE>` overrides one role.
 Since version 4 (28 Nov) the roles the code asks for, `ROLES` and the YAML are one set
@@ -49,11 +49,17 @@ agent's prompt is `config/prompts/<role>.md` (extraction, coverage, critic, sett
 reflector; `judge.md` is the raters' rubric), read by `llm.prompt(name)`, which fills
 `{DATA_RULE}`. Never write a prompt inline (`tests/test_config.py` fails on a `("system", "...")`
 message or a `SYSTEM =`/`PROMPT =` string). A prompt change is a `models.yaml` version bump.
-The guard's prompt stays in `guardrails.py` until a guard model is chosen (P-08).
+Four model prompts are still inline in `guardrails/`, and the test does not see them (each is a
+local `prompt` string passed to the model's `.invoke`): the two guard prompts (`guardrails.py`,
+`input_guardrails.py`) until a guard model is chosen (P-08), the quarantined bill reader
+(`input_guardrails.py`, role `extraction`) and the grounding judge (`output_guardrails.py`, role
+`judge`).
 
 **Stub mode.** With no `OPENROUTER_API_KEY`, or with `CLAIMSENSE_LLM=stub`, `get_llm()` returns
 `None` and every agent uses its deterministic fallback. Tests, Reflexion and the eval suite rely on
-this to run offline and free. `scripts/run_one.py` refuses to run in stub mode.
+this to run offline and free. `scripts/run_one.py` refuses to run in stub mode. The agents read
+their prompt files when they are imported (since `models.yaml` version 6), so `config/models.yaml`
+and `config/prompts/` must be present under `repo_root()` in stub mode too.
 
 ## Architecture (big picture)
 - **Claim flow** (`graph/build.py`): `plan → extract → admissibility →` (gate fails → `human_review`)

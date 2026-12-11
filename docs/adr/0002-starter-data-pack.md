@@ -55,9 +55,14 @@ starter pack to the contracts: `reflexion/cases.py` (`packet_from_fixture`, `pol
 `history_from_fixture`, `documents_from_fixture`, `CATEGORY_MAP`).
 
 - The case API's demo packets and the eval harness's `claimsense` adapter both use it. The
-  adapter's own copy (its `_packet`, `_policy`, `_history`, `CATEGORY_MAP` and room rule) was
-  deleted. Before the deletion, the old and new adapter output was the same for all 52 dev and
-  red-team claims, with and without documents (104 packets, policies and histories).
+  adapter's own mapping code (the bodies of `_packet`, `_policy` and `_history`, its
+  `CATEGORY_MAP` and `_room_category`) was deleted; the three methods now call the converter.
+  Before the deletion, the old and new adapter output was the same for all 52 dev and red-team
+  claims, with and without documents (104 packets, policies and histories).
+- The dev-policy seeder (`mcp_servers/seed_dev_policies.py`) reuses the adapter's `_policy`. The
+  change broke it until 30 November 2026 (0 of 22 policies seeded). It now takes the adapter's
+  import list, and `tests/mcp_servers/test_settlement_safety.py::test_the_dev_seeder_maps_every_dev_policy`
+  guards it.
 - `tests/orchestration/test_cases.py` validates every dev claim and every red-team claim
   against `contracts.Claim` through this converter. That closes "nothing validates these claims
   against `Claim`".
