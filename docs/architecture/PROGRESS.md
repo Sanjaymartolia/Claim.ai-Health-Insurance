@@ -134,8 +134,9 @@ See the table above.
 ## Round 15: money rounding, approval values, dependency list (28 Nov) — done
 
 - `agents/services.py` had its own rupee rounding for the reference calculator; it now uses
-  `calc.to_rupees` (same rule, all inputs are Decimal). The harness suite, which pins the
-  reference calculator's scores, is unchanged.
+  `calc.to_rupees` (same rule, all inputs are Decimal). The harness suite is unchanged (its
+  `real-*` rows use the product calculator, not the reference one; corrected 8 Dec), and the
+  reference calculator's hand-worked tests pass.
 - `api/metrics.py` derived nothing from `ApprovalLevel`/`ApprovalDecision` and the request schema
   used a `Literal`; both now come from the enums (the metric label tuples are identical).
 - `requirements.txt` mirrors `pyproject.toml` by hand; a test now compares them (a drifted pin
