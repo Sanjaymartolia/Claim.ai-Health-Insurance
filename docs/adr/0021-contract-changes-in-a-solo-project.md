@@ -46,6 +46,17 @@ ownership").
 - If the project gets a second contributor again, the two-role review can come back with a new
   ADR.
 
+## Addendum, 11 December 2026: the first change under this rule
+
+The docstring of `src/claimsense/contracts/__init__.py` still stated the old rule ("PR + review
+from two roles"). A review of the P-01 to P-08 work found it (finding D07). It now names this ADR.
+
+- **Changed types and fields:** none. Only the module docstring changes.
+- **Effect on stored data:** none. Checkpoints, the claims database, the eval fixtures and the gold
+  files hold no docstring, and no import path changes.
+- **Process:** its own pull request with only this change, green `test`, `compose` and
+  `eval-gate`, and a merge no earlier than one day after the pull request opened.
+
 ## Links
 
 ADR-0001, ADR-0002, `docs/architecture/TASK_POOL.md` (P-05).
