@@ -43,7 +43,7 @@ imports alone.
 | Repository root | 7: five dead `_ensure_claimsense_on_path` bootstraps, the seeder, tariff's parent walk, three `REPO_ROOT` constants, the pins lookup | Round 2: `config.repo_root()` only |
 | Config file path with `CLAIMSENSE_REPO` override | `config.config_path()`, `hooks._config_path()`, `approvals.senior_threshold_inr()` | Round 2: `config.config_path()` only |
 | Config file reading | `config.load_config()`, `approvals` own YAML read, `hooks._budgets_config` | Round 2: approvals uses `load_config`; hooks keeps its tolerant budget reader (task T-08) |
-| Rupee calculation | `calc/adjudication.py` and the dev reference calculator | Kept: stub and eval reference only (P-02, 29 Nov) |
+| Rupee calculation | `calc/adjudication.py` and the dev reference calculator | Kept: the stub services, Reflexion and the E3 experiment use it; the case API, the harness suite and the CI gate use `calc` (P-02, 29 Nov) |
 | Starter-pack claim mapping | `reflexion/cases.py` and the eval adapter's copy | Done: one converter, the copy deleted (P-03, ADR-0002) |
 | Injection cue patterns | `agents/extraction.py` `INJECTION_PATTERNS`, `guardrails/guardrails.py`, `guardrails/input_guardrails.py` | To examine (task T-06) |
 

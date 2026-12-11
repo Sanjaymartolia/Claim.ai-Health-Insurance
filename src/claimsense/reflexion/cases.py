@@ -1,7 +1,8 @@
 """Load the development golden set (`eval/golden_dev/`) into `DevCase` objects (plan, day 4).
 
-The starter-pack JSON predates the shared contracts and does not match them (CLAUDE.md names this
-as the open ADR-0002 gap): bill-line categories use different names, there are no source spans,
+The starter-pack JSON predates the shared contracts and does not match them (ADR-0002, accepted
+29 November 2026: this module is the one converter, used by the case API demo and the eval
+adapter): bill-line categories use different names, there are no source spans,
 and the gold worksheet records reason codes rather than clause ids. This module is the one place
 where that mapping lives, so nothing in `evaluator.py`, `contracts/` or `eval/` has to change.
 
