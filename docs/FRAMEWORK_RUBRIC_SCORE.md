@@ -536,6 +536,10 @@ events. AGT-09 is settled: `config/models.yaml` version 2 is the one source of m
 LangGraph is woven through the graph layer, every product agent defaults to one model family, and
 the prompts are inline strings.
 
+Note, 11 December 2026 (no new issue; finding D06): since 29 November (P-04) the five agent prompts
+are files in `config/prompts/`, read by `llm.prompt`. Four guardrail prompts stay inline. The
+other three reasons above still hold, so the score stays 4.
+
 ---
 
 ## 6. What this score does not say
