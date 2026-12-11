@@ -1,4 +1,5 @@
-"""Shared types. Changing these affects every role: PR + review from two roles."""
+"""Shared types. Changing these affects every layer: its own PR with an ADR, green CI and a one-day
+wait (ADR-0021)."""
 
 from .approval import ApprovalDecision, ApprovalLevel, ApprovalToken
 from .claim import BillLine, Claim, LineCategory, Money, RoomCategory, SourceSpan
