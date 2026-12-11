@@ -78,12 +78,14 @@ class Services:
 
 #: Room, boarding and nursing share one all-inclusive daily cap (clause 4.1(a), row 12.1; DEC-01).
 ROOM_TIER = {LineCategory.ROOM, LineCategory.NURSING}
-#: "All other expenses" that Note 4.1.1(b) cuts after a room or ICU breach. Medicines never are.
+#: "All other expenses" that Note 4.1.1(b) cuts after a room or ICU breach. Medicines never are;
+#: a consumable ruled payable is (ADR-0006 addendum, P-06 case 8).
 LINKED = {
     LineCategory.DOCTOR_FEES,
     LineCategory.OT,
     LineCategory.INVESTIGATIONS,
     LineCategory.PROCEDURE,
+    LineCategory.CONSUMABLES,
     LineCategory.OTHER,
 }
 FULLY_DEDUCTED = {

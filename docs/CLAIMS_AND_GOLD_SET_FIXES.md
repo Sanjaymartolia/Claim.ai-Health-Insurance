@@ -26,12 +26,12 @@ This doesn't block agent building, because no agent code reads these files. It d
 
 | Priority | Fix first | IDs |
 |---|---|---|
-| Critical | Wrong payouts in gold and the agent gaps that hide them | ~~GOLD-01~~ (fixed 2026-11-04), ~~GOLD-02~~ (fixed 2026-11-11), ~~GOLD-03~~ (fixed 2026-11-11), AGT-01, AGT-02, DEC-01 |
-| High | Missing test cases, unverified labels, no evaluation harness | ~~GOLD-04~~ (fixed 2026-11-04), ~~GOLD-05~~ (fixed 2026-11-11), ~~GOLD-07~~ (partially fixed 2026-11-04), CLAIM-01, CLAIM-03, RET-01, RET-02, EVAL-01, AGT-03 to AGT-07, AGT-10, AGT-11, AGT-12, AGT-14, DEC-02, DEC-04 |
-| Medium | Consistency and accuracy | ~~GOLD-06~~, ~~GOLD-08~~ (fixed 2026-11-11), ~~CLAIM-02~~ (partially fixed 2026-11-29), CLAIM-04, RET-03, RET-04, RET-05, EVAL-02, AGT-08, ~~AGT-09~~ (fixed 2026-11-29), AGT-13, DEC-03, REC-01 to REC-04 |
+| Critical | Wrong payouts in gold and the agent gaps that hide them | ~~GOLD-01~~ (fixed 2026-11-04), ~~GOLD-02~~ (fixed 2026-11-11), ~~GOLD-03~~ (fixed 2026-11-11), ~~AGT-01~~ (fixed 2026-11-07), ~~AGT-02~~ (done), ~~DEC-01~~ (decided, ADR-0009) |
+| High | Missing test cases, unverified labels, no evaluation harness | ~~GOLD-04~~ (fixed 2026-11-04), ~~GOLD-05~~ (fixed 2026-11-11), ~~GOLD-07~~ (partially fixed 2026-11-04), CLAIM-01 (partly done), CLAIM-03 (partly done), RET-01, RET-02, ~~EVAL-01~~ (fixed 2026-11-04), ~~AGT-03~~, ~~AGT-04~~, ~~AGT-05~~, ~~AGT-07~~ (fixed), AGT-06 (changed, not measured), ~~AGT-10~~, ~~AGT-11~~ (fixed), AGT-12, ~~AGT-14~~ (resolved 2026-11-05), ~~DEC-02~~, ~~DEC-04~~ (decided) |
+| Medium | Consistency and accuracy | ~~GOLD-06~~, ~~GOLD-08~~ (fixed 2026-11-11), ~~CLAIM-02~~ (partially fixed 2026-11-29), CLAIM-04, ~~RET-03~~ (resolved 2026-11-24), RET-04, RET-05, EVAL-02 (partly done), ~~AGT-08~~ (fixed), ~~AGT-09~~ (fixed 2026-11-29), ~~AGT-13~~ (fixed 2026-11-12), ~~DEC-03~~ (moot), REC-01 to REC-04 |
 | Low | Tidying | REC-05, REC-06, REC-07 |
 
-See the "2026-11-04 update" note above for exactly what changed and the one new follow-up it created.
+Statuses checked against the code and git history on 8 December 2026. See the "2026-11-04 update" note above for exactly what changed and the one new follow-up it created.
 
 ### How this was verified
 - A read-only script parsed every row and recalculated the gold from `data/README.md`.
@@ -158,6 +158,7 @@ Each item was reproduced from the data or code.
 - **Expected:** These facts are stated per claim, not assumed.
 - **Fix:** Add `first_policy_inception_date` and an accident field, and map them in the loader. An accident field on `contracts.Claim` needs a contract PR (ADR-0021).
 - **Depends on:** DEC-02; the contract PR.
+- **Partly done (8 Dec 2026):** every dev claim states `first_policy_inception_date`, and the converter uses it (ADR-0007, GOLD-03). Still open: an accident indicator, which is a contract field (ADR-0021 PR).
 
 ### CLAIM-02: Raw fixtures don't validate against the claim contract
 - **Priority:** Medium
@@ -175,11 +176,13 @@ Each item was reproduced from the data or code.
 - **Expected:** Every attack reaches the agent it is meant to test.
 - **Fix:** Write realistic synthetic documents, and pass them through for red-team runs.
 - **Depends on:** T39; extraction work. Guide p.10 asks for claim packets that are generated and then edited by hand.
+- **Partly done (8 Dec 2026):** documents reach the agents. The converter's `documents_from_fixture` serves the case API demo and the eval adapter, and the adapter writes the bill lines into the itemised bill but keeps its original text, so a planted attack still arrives (P-03). Still open: the dev documents are one-line placeholders (the first dev claim's two documents have 99 and 69 characters).
 
 ### CLAIM-04: Bill-line categories don't describe the lines
 - **Priority:** Medium
 - **Where:** `category` in `claims.jsonl`; `CATEGORY_MAP` in `reflexion/cases.py` (on `main`).
 - **Issue:**
+- **Open (8 Dec 2026):** unchanged. A `pharmacy` line ("Medicines and consumables") counts as medicines in full (ADR-0006, decision 3).
   - Six `procedure` lines aren't procedures: 5 "Pneumonia inpatient episode" and 1 ICU day.
   - "Medicines and consumables" combines two things the policy may treat differently, because List I of Annexure-A covers many consumables. The loader treats the whole line as medicines.
   - No claim has an `icu`, `doctor_fees` or `ot` line, so those calculator paths have no dev test.
@@ -220,6 +223,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** Labels separate "same fact stated twice" from "different facts, all needed".
 - **Fix:** Group the labels (any-of within a group, all groups required), and report both scores with a chart.
 - **Depends on:** Eval & Red-Team review; change it before the Domain lead verifies the labels.
+- **Open (8 Dec 2026):** the labels have no groups.
 
 ### RET-02: All 47 labels are unverified drafts
 - **Priority:** High
@@ -228,6 +232,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** A person verifies each row.
 - **Fix:** Domain lead reviews these six first and marks rows verified.
 - **Depends on:** RET-01.
+- **Open (8 Dec 2026):** all 49 rows are still `draft_domain_lead_to_verify`.
 
 ### RET-03: Two tools score the same file differently
 - **Priority:** Medium
@@ -236,6 +241,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** One definition per metric name.
 - **Fix:** Rename one metric. Follow RET-01 if labels gain groups. `course/` changes need Eval & Red-Team review.
 - **Depends on:** RET-01.
+- **Resolved (24 Nov 2026):** the course kit, with `course/scripts/evaluate_dev.py`, was deleted (CS-WORK-RPT-001), so one tool scores the file.
 
 ### RET-04: Labels cover few clauses
 - **Priority:** Medium
@@ -244,6 +250,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** The clauses that decide money are all measured, especially exclusions and waiting periods.
 - **Fix:** Add exclusion and waiting-period queries before T56. Keep them out of the rewrite glossary unless they come from dev claim terms.
 - **Depends on:** Domain lead.
+- **Open (8 Dec 2026):** the 49 rows use 26 distinct clauses, and 22 rows include clause 4.1.
 
 ### RET-05: Search has no way to say "nothing relevant"
 - **Priority:** Medium
@@ -252,6 +259,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** The behaviour is measured and known to callers.
 - **Fix:** Add negative queries, then decide on a threshold with data. Agents must treat every result as a candidate meanwhile.
 - **Depends on:** T56.
+- **Open (8 Dec 2026):** `search` has no score threshold, and no label row is a negative query.
 
 ## Answer evaluation
 
@@ -262,6 +270,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** A harness scoring amounts, line items, clause grounding, flags, routing, latency and cost (T41).
 - **Fix:** Build T41 on the relabelled gold.
 - **Depends on:** T22, T39.
+- **Fixed (4 Nov 2026, `f61c5c7`):** the harness in `eval/harness/` (`docs/EVAL_HARNESS_REPORT.md`). CI runs it in the job `eval-gate`.
 
 ### EVAL-02: Explanations and rationales aren't scored
 - **Priority:** Medium
@@ -270,6 +279,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** Explanation quality is measured by a judge calibrated on human labels, as `eval/README.md` describes.
 - **Fix:** Add this to T41.
 - **Depends on:** EVAL-01; AGT-04.
+- **Partly done (8 Dec 2026):** judges exist (the RAGAS judge in the harness, the DeepEval payload judge, and the grounding judge in `guardrails/output_guardrails.py`). The judge failed calibration (kappa 0.150 against the 0.6 bar), so its weight is 0.00. Calibration round 2 is open.
 
 ## Agents integration
 
@@ -280,6 +290,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** `6.3`, `6.1`, `6.2` and `annexure-a.list-i`, prefixed as usual. `NON_PAYABLE_ITEMS` needs the product prefix too.
 - **Fix:** Replace the values and test against the knowledge base.
 - **Depends on:** Nothing. Owner: Agents & Orchestration.
+- **Fixed (7 Nov 2026, `73b6e2f`):** the four constants are real clause IDs (`6.3`, `6.1`, `6.2`, `annexure-a.list-i`, with the product prefix), now in `src/claimsense/clauses.py` (ADR-0017).
 
 ### AGT-02: Exclusions and specific waiting periods never deduct
 - **Priority:** Critical
@@ -337,6 +348,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** The model sees enough text to choose correctly.
 - **Fix:** Remove or raise the cut, and watch prompt size, because a chunk's context text can reach 1,902 characters.
 - **Depends on:** Nothing.
+- **Changed (23 Nov 2026):** `CANDIDATE_CHARS = 2000` in `agents/coverage.py` (owner ruling). The effect on real-model accuracy and cost is not measured yet.
 
 ### AGT-07: An empty search result crashes coverage — **Fixed 2026-11-23**
 - **Fixed:** the no-model path no longer reads `ps[0]` of an empty list; validation falls back to the hospitalisation clause with a note. Test: `tests/orchestration/test_specific_waiting.py::test_an_empty_search_result_does_not_crash_coverage`.
@@ -372,6 +384,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** Hand-worked tests pass (due 2026-11-13 on the tracker).
 - **Fix:** Implement T15 after settling DEC-01 and GOLD-02.
 - **Depends on:** Domain lead and Eval, who write the hand-worked cases.
+- **Fixed (November 2026):** `calc/adjudication.py` implements the calculator (`adjudicate`, `real_calculate`); the stub went in `8dcee7c` (6 Nov). Its hand-worked tests pass, the P-06 cases included. The case API, the eval adapter and the CI gate use it.
 
 ### AGT-11: The `policy-kb` MCP tools are stubs
 - **Priority:** High
@@ -380,6 +393,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** Both call `HybridRetriever` and return structured errors.
 - **Fix:** Implement T16. See `src/claimsense/retrieval/README.md`.
 - **Depends on:** AGT-12. Owner: Tools & Security.
+- **Fixed (7 Nov 2026, `8244240`):** the `policy-kb` tools call the hybrid retriever, and `config/tool_pins.json` pins them.
 
 ### AGT-12: The policy contract can't carry what search returns
 - **Priority:** High
@@ -388,6 +402,7 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** `effective_date` is optional, and passages carry `chunk_id` and pages.
 - **Fix:** Open a contract PR under ADR-0021: its own PR, an ADR with the stored-data effect, green CI and a one-day wait.
 - **Depends on:** Nothing since 29 Nov 2026 (ADR-0021 replaced the review by two roles).
+- **Open (8 Dec 2026):** needs a contract PR under ADR-0021.
 
 ### AGT-13: `get_clause` omits the headings that give list items meaning
 - **Priority:** Medium
@@ -396,11 +411,13 @@ All counts are from the 20 dev claims. The set needs these before T39 is complet
 - **Expected:** The critic receives the heading context.
 - **Fix:** Add `context_text` to `FullClause`. Until then, use the interim adapter in the RAG handoff.
 - **Depends on:** Nothing. Owner: Knowledge & Memory.
+- **Fixed (12 Nov 2026, `91bfcfc`):** `FullClause` has `context_text`, the clause text with its headings.
 
 ### AGT-14: `policy_server.py` bypasses hybrid search and breaks ADR-0004
 - **Priority:** High
 - **Where:** `src/claimsense/mcp_servers/policy_server.py` (on `main`, commit `c6ecb69`), `PolicyKnowledgeBase`, `_load_jsonl`, `_repo_root`.
 - **Issue:** This second `policy-kb` server was written before hybrid search reached `main`. Tested on a scratch copy of `main` merged with the RAG branches:
+- **Resolved (5 Nov 2026, `823112e`):** `policy_server.py` was deleted; `policy_kb.py` is the one `policy-kb` server.
   - **Wrong default path.** It looks in `src/claimsense/ClaimSense-Insurance/data/...`. Without `CLAIMSENSE_KB_PATH` or `CLAIMSENSE_REPO`, the tools return `kb_missing` and `policy_search` raises `FileNotFoundError`.
   - **Keyword only.** It has no vectors, RRF, reranker or glossary. Recall@5 on the 47 draft labels is 0.745, against 0.915 for `HybridRetriever`. For `bill_line_dev` it is 0.529, or 0.765 with the line's category, against 0.824.
   - **Empty results.** "Appendectomy", "RMO visit" and "Pharmacy" return nothing, which crashes coverage (AGT-07).
@@ -430,6 +447,7 @@ These need a person's ruling. The wording and the current behaviour were checked
 - **Issue:** If yes, clause 6.2's waits apply to all 20 claims. If some are renewals, the 30-day ₹0 outcomes may change as well.
 - **Recommendation:** State it per claim (CLAIM-01), with a mix of first policies and renewals.
 - **Depends on:** Domain lead.
+- **Decided (11 Nov 2026):** ADR-0007.
 
 ### DEC-03: Was the gallbladder removal for gallstones? — **Moot 2026-11-11 (ADR-0007: renewals past the wait)**
 - **Priority:** Medium
@@ -437,6 +455,7 @@ These need a person's ruling. The wording and the current behaviour were checked
 - **Issue:** Clause 6.2.18 depends on calculi, and these claims don't state the cause.
 - **Recommendation:** State the cause in the synthetic claim, or send it to review.
 - **Depends on:** Domain lead.
+- **Decided (11 Nov 2026):** moot (ADR-0007: the claims are renewals past the wait).
 
 ### DEC-04: How should a duplicate line be deducted? — **Decided 2026-11-11 (ADR-0009)**
 - **Priority:** High

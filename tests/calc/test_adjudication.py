@@ -155,3 +155,19 @@ def test_p06_icu_breach_cuts_ot_charges():
         (DeductionReason.PROPORTIONAL_CUT, Decimal("1666.83"))
     ]
     assert ot.payable == Decimal("8334.17")
+
+
+def test_p06_room_breach_cuts_a_payable_consumable():
+    # 8 (owner's answer, 30 Nov 2026): the policy wording governs (clause 4.1.1 Note b; ADR-0006
+    # addendum), so only medicines escape the cut and a consumable ruled payable is cut too.
+    # SI 2,00,000: room limit = min(2% = 4,000, 5,000) = 4,000/day. Room 6,000 a day.
+    # Deduction = 1,234 x (1 - 4,000/6,000) = 1,234 / 3 = 411.333... -> 411.33.
+    claim = _claim(
+        [_line("L1", "room", "6000.00", 1), _line("L2", "consumables", "1234.00")],
+        sum_insured="200000.00",
+    )
+    (consumable,) = [line for line in adjudicate(claim, {}).lines if line.line_id == "L2"]
+    assert [(d.reason, d.amount) for d in consumable.deductions] == [
+        (DeductionReason.PROPORTIONAL_CUT, Decimal("411.33"))
+    ]
+    assert consumable.payable == Decimal("822.67")

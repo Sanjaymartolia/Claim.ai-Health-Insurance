@@ -1,11 +1,11 @@
 # ClaimSense Experiment Log
 
-## Every experiment run, 1 to 14 November 2026
+## Every experiment run, 1 to 30 November 2026
 
 | Item | Detail |
 |---|---|
-| Document | CS-EVAL-EL-001, Issue 1 |
-| Date | 14 November 2026 |
+| Document | CS-EVAL-EL-001, Issue 2 |
+| Date | 8 December 2026 (Issue 1: 14 November 2026; Issue 2 adds X25 to X27, section 5 rows and section 8) |
 | Author | Sanjay Singh, Eval & Red-Team |
 | Status | For review |
 | Scope | Experiments E1 to E4 of the capstone guide, and every other experiment that changed a decision |
@@ -53,6 +53,9 @@ Each row is one run. A run that failed, stopped or was repeated also has a row (
 | X22 | 14 Nov | Judge calibration, 24 items | Real | People agree (kappa 0.739); RAGAS judge 0.150, bar 0.6 | Judge stays at weight 0.00 |
 | X23 | 14 Nov | Reflexion run-04, triage on | Real | Error Rs 39,905; exact 0.909; 0 of 1 lesson approved; 9 to backlog | Freeze run-04 playbook |
 | X24 | 14 Nov | E3: held-out set, before and after | Real | 53 of 60 within Rs 1 (0.883) both before and after | No overfitting on dev |
+| X25 | 24 Nov | Ship check `ship-real-1124` | Real | DO NOT SHIP: release-gate composite 0.326 (dev 0.361, red-team 0.300); the DeepEval logs hold 136 `AuthenticationError` lines | Not a model result; the cause was not recorded (section 5) |
+| X26 | 24 Nov | Live monitoring drill `real-check-1124` | Real | 1,459 claims in 225 s; both expected alerts fired; 2 false alarms (pipeline errors, handled-correctly drop) | Not repeated; the cause was not recorded (section 5) |
+| X27 | 27 Nov | CI `eval-real`, run #3 of the new repository | Real | ALL GATES PASSED: composite 0.984 (dev 0.962, red-team 1.000); p95 27.30 s; $0.0014 per claim | The real gate passes on the new repository |
 
 ## 3. Experiments of the capstone guide
 
@@ -198,7 +201,9 @@ test, the `guarded` variant handled 77% of the attacked claims correctly, agains
 | Hybrid retriever, X13 (12 Nov) | Completed; p95 64 s to 81 s | Search cache added; ran again as E |
 | Hybrid retriever with cache, E (12 Nov) | Completed; failed the p95 gate by 0.2 s | Not the default |
 | Hybrid retriever, harness, 2 runs (12 Nov) | Same label used twice; the second run overwrote the first | Use a new label for each run |
-| Tariff outage in the drills | Each failed tariff call crashed its claim (MON-01) | Open defect |
+| Tariff outage in the drills | Each failed tariff call crashed its claim (MON-01) | Fixed 23 Nov: a failed tariff call becomes a flag (`docs/MONITORING_REPORT_CARD.md`) |
+| Ship check `ship-real-1124`, X25 (24 Nov) | The release gate failed in 8.3 s with composite 0.326. The DeepEval logs hold 112 and 24 `AuthenticationError` lines. The other blocking stages passed | No report records the cause. On 27 Nov an old key in a VS Code terminal gave HTTP 401 (F10, `docs/FAILURE_AND_FIX_REPORT.md`); that it was the cause here is not confirmed |
+| Drill `real-check-1124`, X26 (24 Nov) | `ToolErrorRateHigh` and `GuardrailBurst` fired as expected. `PipelineErrorRateHigh` (25 s to 235 s, in every phase) and `HandledCorrectlyDrop` were false alarms | Not enforced in real mode; not repeated. The stub drill after the MON-01 fix (`ss-1123-drill-mon01`, 1,489 claims) raised only the two expected alerts and no false alarm |
 
 ## 6. Open experiments
 
@@ -223,3 +228,20 @@ test, the `guarded` variant handled 77% of the attacked claims correctly, agains
 - Retrieval: `runs/retrieval_retrieval-1112.png`; the cataract change is commit `b76e6e0`.
 - Judge: `eval/calibration/README.md`. Tool use: `eval/agentic/REPORT.md`. Drills:
   `docs/MONITORING_REPORT_CARD.md`.
+- X25 and X26 (local, not in git): `runs/ship/ship-real-1124/` (`summary.md`, `logs/`) and
+  `runs/monitoring/real-check-1124/summary.json`. The stub drill after the MON-01 fix:
+  `runs/monitoring/ss-1123-drill-mon01/`.
+- X27: GitHub Actions run #3 of `Sanjaymartolia/Claim.ai-Health-Insurance` (id 46022744449), job
+  `eval-real`.
+
+## 8. Configuration versions after Issue 1
+
+The header of `config/models.yaml` asks for each version to be recorded here. Each version below
+changed configuration or text only. None of them changed the model of an agent in the claim path.
+
+| Version | Date | Change | Effect on a run |
+|---|---|---|---|
+| 4 | 28 Nov | The roles in the file are exactly the roles that the code asks for. `judge` and `guard` get their own models (before, they got the coverage model in silence). `supervisor` and `fraud` removed | None on the default path: the judge and the guard model are opt-in |
+| 5 | 28 Nov | `guard` back to the model that the guard check ran on until version 4. Llama Guard cannot answer the guard prompt | The opt-in LLM injection check can fire again |
+| 6 | 29 Nov | The agent prompts moved word for word from the code to `config/prompts/` (P-04) | None: the models get the same text |
+| 7 | 30 Nov | Comment only: the `prompts_dir` comment | None |
